@@ -1,4 +1,4 @@
-# Oracle MCP connection — read + gated DDL/DML (v0.7.1)
+# Oracle MCP connection — read + gated DDL/DML (v0.8.0)
 
 Optional live-database access for this toolkit. Preferred transport is
 Oracle's official **SQLcl MCP Server** (`sql -mcp`, built into Oracle
@@ -67,6 +67,15 @@ otherwise. Development/test is where `oracle_rw` belongs.
 placeholders only. It is an example, not an active `.mcp.json`: copy it to
 your local Claude Code configuration, replace the SQLcl path, and never
 fill it with passwords, hosts you must protect, or wallet paths you share.
+
+## GitHub Copilot CLI registration (v0.8.0)
+
+Same servers, different registration: skill copies in `.github/skills/`,
+MCP config in `~/.copilot/mcp-config.json`, project `.mcp.json` or shared
+`.github/mcp.json` (no credentials, `${VAR}` references). Templates:
+`templates/copilot-mcp-config.example.json` (Python, read-only tools by
+default) and `templates/copilot-mcp-sqlcl.example.json`. Full steps and
+Windows helper: `docs/copilot-cli.md`. The gate below is unchanged.
 
 ## Fallback without SQLcl: bundled Python MCP server (v0.7.0)
 
