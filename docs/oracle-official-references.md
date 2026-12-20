@@ -20,6 +20,9 @@ and licensing differ across versions.
 - Database PL/SQL Packages and Types Reference: `arpls/` — DBMS_* signatures.
 - Spatial Developer's Guide: `spatl/` — SDO_GEOMETRY, operators, indexing,
   coordinate systems, LRS/geocoding/raster licensing notes.
+- Database Administrator's Guide: `admin/` — instance, storage, users,
+  scheduler, Resource Manager, monitoring (see offline synthesis
+  `docs/database-administration-reference.md`).
 - Database Performance Tuning Guide: `tgdba/` — plans, statistics, AWR/ASH.
 - Database Security Guide: `dbseg/` — privileges, VPD, auditing, redaction.
 - Database Upgrade Guide: `upgrd/` — deprecations and behaviour changes.
@@ -54,6 +57,28 @@ prove 11g/19c behaviour.
 - Spatial 19c/21c release changes:
   https://docs.oracle.com/en/database/oracle/oracle-database/19/spatl/changes-this-release-oracle-spatial-developers-guide.html
   https://docs.oracle.com/en/database/oracle/oracle-database/21/spatl/changes-this-release-oracle-spatial-developers-guide.html
+
+## Database administration sources (link only, synthesis in repo)
+- Historical baseline supplied by maintainer: Administrator's Guide
+  12c Release 1 (12.1), E41484-15 (July 2017):
+  https://docs.oracle.com/database/121/ADMIN/E41484-15.pdf
+  Structure/baseline only; defaults, multitenant and auditing changed
+  materially in later releases — do not run 12.1 procedures on
+  19c/23ai/26ai without checking the release book.
+- 19c Administrator's Guide:
+  https://docs.oracle.com/en/database/oracle/oracle-database/19/admin/index.html
+- 21c Administrator's Guide (multitenant-only architecture):
+  https://docs.oracle.com/en/database/oracle/oracle-database/21/admin/index.html
+- 23ai documentation portal (open Administrator's Guide from there):
+  https://docs.oracle.com/en/database/oracle/oracle-database/23/
+- 26ai Administrator's Guide (traditional auditing, EM Express, DRA
+  and original `exp` desupported; verify per RU):
+  https://docs.oracle.com/en/database/oracle/oracle-database/26/admin/index.html
+- Offline synthesis: `docs/database-administration-reference.md` +
+  `checklists/dba-operations.md` (operations, dictionary evidence,
+  daily/weekly/change/incident checklists, licensing caveats).
+  RMAN, Multitenant, Security, Tuning, Upgrade, Net Services, ASM,
+  Data Guard and RAC have separate official books via the portal.
 
 Offline rule: links do not work offline. The repo reference files carry
 the original synthesis (signatures, caveats, version floors, examples);
