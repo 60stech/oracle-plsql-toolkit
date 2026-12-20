@@ -1,12 +1,39 @@
-# GitHub Copilot CLI option (v0.8.2) / Opzione Copilot CLI
+# GitHub Copilot CLI option (v0.9.0) / Opzione Copilot CLI
 
 The toolkit works with **GitHub Copilot CLI** as well as Claude Code.
 Reference Markdown, templates, checklists and the MCP servers (Oracle
 SQLcl preferred, bundled Python fallback) are shared; only discovery and
-registration differ. The Claude Code plugin manifest/agents do not load
-in Copilot CLI — use the skill copies below instead.
+registration differ.
 
-## 1. Skill — project or global/user installation
+## 1. Plugin from the marketplace (recommended, v0.9.0)
+
+This repo is a Copilot CLI marketplace (`.github/plugin/marketplace.json`,
+name `60stech`) shipping one plugin (root `plugin.json`, legacy format:
+`skills/` + `agents-copilot/`). Register and install once; skills and
+agents are then available in every project (global/user scope):
+
+```bash
+copilot plugin marketplace add 60stech/oracle-plsql-toolkit
+copilot plugin marketplace browse 60stech
+copilot plugin install oracle-plsql-toolkit@60stech
+copilot plugin list
+```
+
+Interactive equivalents: `/plugin marketplace add
+60stech/oracle-plsql-toolkit`, `/plugin install
+oracle-plsql-toolkit@60stech`. Update with `copilot plugin update
+oracle-plsql-toolkit` (after `copilot plugin marketplace update
+60stech` to refresh the catalog); remove with `copilot plugin uninstall
+oracle-plsql-toolkit`. You get the EN/IT skills (`/oracle-plsql`,
+`/oracle-plsql-it`) and the `plsql-scout` / `plsql-developer` /
+`plsql-reviewer` agents (`agents-copilot/*.agent.md`, no model pin; the
+Haiku/Sonnet/Opus files in `agents/` are the Claude Code variants).
+MCP live-database access is **not** auto-registered by the plugin
+install: opt in via sections 2-3 below, credentials outside Git.
+
+Manual alternatives without the plugin system follow.
+
+## 1A. Skill — project or global/user installation (manual)
 
 ### A. Project scope
 
@@ -111,8 +138,13 @@ then map package <NAME> (version, dependencies, invalid objects). No DDL/DML.
 
 ## Italiano (sintesi)
 
-**Progetto:** skill già in `.github/skills/` (EN/IT), avvia Copilot nel
-clone. **Globale/utente:** tieni il clone in una cartella stabile e
+**Marketplace (consigliato):** `copilot plugin marketplace add
+60stech/oracle-plsql-toolkit`, poi `copilot plugin install
+oracle-plsql-toolkit@60stech`; skill e agenti disponibili in ogni
+progetto, aggiornamento con `copilot plugin update
+oracle-plsql-toolkit`. MCP non registrato in automatico: opt-in
+sezioni 2-3. **Progetto (manuale):** skill già in `.github/skills/`
+(EN/IT), avvia Copilot nel clone. **Globale/utente:** tieni il clone in una cartella stabile e
 copia `.github/skills/oracle-plsql` e `oracle-plsql-it` in
 `~/.copilot/skills/` (Windows: `%USERPROFILE%\.copilot\skills\`);
 comandi macOS/Linux e PowerShell nella sezione 1B sopra. In qualsiasi
@@ -125,8 +157,10 @@ Password solo da ambiente/keychain (`${VAR}`), profili fuori da Git.
 Default sola lettura; DDL/DML solo con gate completo. Windows:
 `scripts/Start-CopilotOracle.ps1`. Primo test sempre read-only su dev.
 
-Official references: GitHub Docs, "Adding MCP servers for GitHub Copilot
-CLI" and "Adding agent skills for GitHub Copilot CLI"
-(docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/).
+Official references: GitHub Docs, "Finding and installing plugins for
+GitHub Copilot CLI", "Creating a plugin for GitHub Copilot CLI",
+"GitHub Copilot CLI plugin reference", "Adding MCP servers for GitHub
+Copilot CLI" and "Adding agent skills for GitHub Copilot CLI"
+(docs.github.com/en/copilot/).
 Copilot connectors/skills surfaces are evolving: verify paths and
 commands against the current GitHub Docs for your Copilot CLI version.
