@@ -1,4 +1,4 @@
-# Oracle MCP connection — read + gated DDL/DML (v0.7.0)
+# Oracle MCP connection — read + gated DDL/DML (v0.7.1)
 
 Optional live-database access for this toolkit. Preferred transport is
 Oracle's official **SQLcl MCP Server** (`sql -mcp`, built into Oracle
@@ -232,3 +232,8 @@ depend on the SQLcl release: verify against the official Oracle page for
 your version. This toolkit has not been live-tested against a real Oracle
 database through MCP yet (Python server: mock tests only); first use must be read-only on a development
 instance.
+
+
+## Windows: `password_env` via Credential Manager (v0.7.1)
+
+`scripts/Start-ClaudeOracle.ps1` needs no external PowerShell module (Windows does not ship `Get-StoredCredential`). Keep profiles JSON outside Git (default `~\.oracle-profiles.json`) with only `password_env` names. First run: `powershell -ExecutionPolicy Bypass -File .\scripts\Start-ClaudeOracle.ps1` prompts hidden for each password and stores Credential Manager targets `60sTech/<VARIABLE>`, then launches Claude Code with session-only variables and removes them on exit. Variants: `-Update`, `-NoLaunch` (dot-source), `-ProfilesFile <path>`. Full Italian guide: `docs/windows-password-env.md`. Script reviewed, not yet tested on the maintainer Windows PC; environment variables are visible to child processes of that session.
