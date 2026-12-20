@@ -69,7 +69,9 @@ claude plugin install oracle-plsql-toolkit@60stech
   per PL/SQL/SQL/DBMS_* e Spatial SDO_* di uso comune, e `docs/oracle-official-references.md` con link alla documentazione
   ufficiale Oracle per release (11g-23ai). Presuppone conoscenza esperta;
   non è un tutorial né una certificazione Oracle.
-- **Database live MCP (v0.7.0)** — `docs/mcp-oracle.md` +
+- **Database live MCP
+- **Password Windows (v0.7.1)** — `scripts/Start-ClaudeOracle.ps1` + `docs/windows-password-env.md`: Credential Manager senza moduli esterni; JSON profili fuori da Git, variabili `password_env` solo di sessione, rimosse alla chiusura di Claude Code. Non ancora provato sul PC del maintainer.
+ (v0.7.0)** — `docs/mcp-oracle.md` +
   `checklists/mcp-ddl-dml.md` + `templates/mcp-oracle.example.json` +
   `templates/mcp-oracle-python.example.json` (solo esempi, placeholder) +
   server Python incluso `mcp/oracle_mcp_server.py` con test mock
