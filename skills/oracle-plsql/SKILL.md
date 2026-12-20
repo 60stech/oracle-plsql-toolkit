@@ -1,6 +1,6 @@
 ---
 name: oracle-plsql
-description: Expert/certified-level Oracle PL/SQL and Oracle Spatial development, architecture review, documentation and utPLSQL testing (packages, procedures, functions, triggers, dynamic SQL, performance, security, utPLSQL). Version-aware for Oracle 11g, 12c, 18c, 19c, 21c and 23ai. Use whenever the user works on Oracle Database PL/SQL code, migrations, code review, documentation or unit tests.
+description: Expert/certified-level Oracle PL/SQL, Oracle Spatial and database administration (DBA operations: instance/CDB-PDB, storage, users/privileges, scheduler, backup overview, monitoring, patching) development, architecture review, documentation and utPLSQL testing. Version-aware for Oracle 11g, 12c, 18c, 19c, 21c, 23ai and 26ai. Use whenever the user works on Oracle Database PL/SQL code, DBA operations, migrations, code review, documentation or unit tests.
 ---
 
 # Oracle PL/SQL Toolkit — 60s Tech
@@ -164,5 +164,25 @@ index evidence.
 Common PL/SQL/SQL functions: `docs/plsql-function-reference.md`. Common
 Spatial operators/functions: `docs/spatial-function-reference.md` (signatures,
 examples, caveats, version floors). Official Oracle documentation links per
-release (11g-23ai): `docs/oracle-official-references.md` — cite the
+release (11g-26ai): `docs/oracle-official-references.md` — cite the
 release-specific page, never copy long documentation text into code or docs.
+
+## 12. Database administration (DBA operations)
+
+For instance/CDB-PDB, storage, users/privileges/profiles, Scheduler/
+Resource Manager, statistics maintenance, backup/recovery overview,
+monitoring/diagnosis, patching/upgrade or incident work, read
+`docs/database-administration-reference.md` and
+`checklists/dba-operations.md` first. Non-negotiables: confirm target
+container + version/RU/edition before any command; state blast radius
+and reversibility (verified backup/restore point + inverse script);
+capture dictionary/alert-log evidence before and after; never routine
+`SHUTDOWN ABORT`, OS-level deletion of redo/control/data/archive files,
+direct SYS dictionary DML, hidden `_` parameters without Oracle Support,
+or AWR/ASH/ADDM without Diagnostics/Tuning Pack licence verification.
+12.1 Administrator's Guide procedures are a historical baseline, not
+proof on 19c/21c/23ai/26ai (multitenant-only from 21c; traditional
+auditing, EM Express, DRA and original `exp` desupported in 26ai).
+RMAN, Multitenant, Security, Tuning, ASM, RAC and Data Guard have
+separate official books: link the release-specific source and say when
+this toolkit does not cover the procedure instead of improvising.
