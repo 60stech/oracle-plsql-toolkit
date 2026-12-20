@@ -1,0 +1,15 @@
+{
+  "name": "60stech",
+  "owner": {
+    "name": "60s Tech",
+    "url": "https://60stech.it"
+  },
+  "plugins": [
+    {
+      "description": "Expert/certified-level Oracle PL/SQL and Oracle Spatial development, architecture review, documentation and utPLSQL testing, version-aware 11g-23ai, with function reference and official Oracle doc links per release (EN/IT).",
+      "name": "oracle-plsql-toolkit",
+      "source": "./",
+      "version": "0.3.0"
+    }
+  ]
+}
