@@ -9,7 +9,7 @@
       "description": "Expert/certified-level Oracle PL/SQL, Oracle Spatial and database administration: development, architecture review, documentation and utPLSQL testing, version-aware 11g-26ai, with function + DBA operations reference, official Oracle doc links per release (EN/IT), and optional MCP live-database access (SQLcl preferred, bundled Python server fallback) with gated DDL/DML.",
       "name": "oracle-plsql-toolkit",
       "source": "./",
-      "version": "0.6.0"
+      "version": "0.7.0"
     }
   ]
 }

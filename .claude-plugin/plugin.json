@@ -24,10 +24,11 @@
     "security",
     "sqlcl",
     "testing",
-    "utplsql"
+    "utplsql",
+    "multi-database"
   ],
   "license": "MIT",
   "name": "oracle-plsql-toolkit",
   "repository": "https://github.com/60stech/oracle-plsql-toolkit",
-  "version": "0.6.0"
+  "version": "0.7.0"
 }
