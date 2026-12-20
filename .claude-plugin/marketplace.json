@@ -6,10 +6,10 @@
   },
   "plugins": [
     {
-      "description": "Expert/certified-level Oracle PL/SQL and Oracle Spatial development, architecture review, documentation and utPLSQL testing, version-aware 11g-23ai, with function reference and official Oracle doc links per release (EN/IT).",
+      "description": "Expert/certified-level Oracle PL/SQL, Oracle Spatial and database administration: development, architecture review, documentation and utPLSQL testing, version-aware 11g-26ai, with function + DBA operations reference and official Oracle doc links per release (EN/IT).",
       "name": "oracle-plsql-toolkit",
       "source": "./",
-      "version": "0.3.0"
+      "version": "0.4.0"
     }
   ]
 }
