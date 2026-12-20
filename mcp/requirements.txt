@@ -1,0 +1,4 @@
+# Only needed for real Oracle connections via mcp/oracle_mcp_server.py.
+# The MCP/JSON-RPC layer and mock tests use the Python 3.10+ stdlib only.
+# Pin/review before installing: this code runs with your DB credentials.
+oracledb>=2.0
