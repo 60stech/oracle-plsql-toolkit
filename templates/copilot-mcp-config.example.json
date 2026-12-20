@@ -1,0 +1,27 @@
+{
+  "_comment": "EXAMPLE ONLY for GitHub Copilot CLI. Merge into ~/.copilot/mcp-config.json, or save as project .mcp.json (local) / .github/mcp.json (shared, NO credentials). Passwords referenced as ${VAR} from session/keychain, never written here. Read-only tools by default; for gated DDL/DML add tools: oracle_dml_request, oracle_ddl_request, oracle_dml_execute, oracle_ddl_execute, oracle_commit, oracle_rollback (server gate still applies). See docs/copilot-cli.md.",
+  "mcpServers": {
+    "oracle-python": {
+      "type": "local",
+      "command": "python3",
+      "args": [
+        "/absolute/path/to/oracle-plsql-toolkit/mcp/oracle_mcp_server.py"
+      ],
+      "env": {
+        "ORACLE_PROFILES_FILE": "/absolute/path/outside/repo/oracle-profiles.json",
+        "ORACLE_DEV_RO_PASSWORD": "${ORACLE_DEV_RO_PASSWORD}",
+        "ORACLE_DEV_RW_PASSWORD": "${ORACLE_DEV_RW_PASSWORD}",
+        "ORACLE_PROD_RO_PASSWORD": "${ORACLE_PROD_RO_PASSWORD}",
+        "ORACLE_MCP_AUDIT_LOG": "/absolute/path/outside/repo/oracle-mcp-audit.jsonl"
+      },
+      "tools": [
+        "oracle_profiles",
+        "oracle_identity",
+        "oracle_query_readonly",
+        "oracle_explain_plan",
+        "oracle_compile_check",
+        "oracle_spatial_validate"
+      ]
+    }
+  }
+}

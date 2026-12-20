@@ -1,0 +1,16 @@
+{
+  "_comment": "EXAMPLE ONLY for GitHub Copilot CLI, Oracle SQLcl MCP preferred when SQLcl is installed. Replace SQLcl path. Saved connections oracle_ro/oracle_rw stay in SQLcl local store outside Git. Verify tool names/restrict levels for your SQLcl release. See docs/copilot-cli.md and docs/mcp-oracle.md.",
+  "mcpServers": {
+    "oracle-sqlcl": {
+      "type": "local",
+      "command": "/absolute/path/to/sqlcl/bin/sql",
+      "args": [
+        "-mcp"
+      ],
+      "env": {},
+      "tools": [
+        "*"
+      ]
+    }
+  }
+}
