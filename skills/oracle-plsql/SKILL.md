@@ -1,6 +1,6 @@
 ---
 name: oracle-plsql
-description: Expert/certified-level Oracle PL/SQL, Oracle Spatial and database administration (DBA operations: instance/CDB-PDB, storage, users/privileges, scheduler, backup overview, monitoring, patching) development, architecture review, documentation and utPLSQL testing. Version-aware for Oracle 11g, 12c, 18c, 19c, 21c, 23ai and 26ai. Use whenever the user works on Oracle Database PL/SQL code, DBA operations, migrations, code review, documentation or unit tests.
+description: Expert/certified-level Oracle PL/SQL, Oracle Spatial and database administration (DBA operations: instance/CDB-PDB, storage, users/privileges, scheduler, backup overview, monitoring, patching) development, architecture review, documentation and utPLSQL testing, with optional MCP live-database access (Oracle SQLcl preferred, bundled Python server fallback) (read by default, DDL/DML only through dry-run + explicit confirmation + rollback + audit). Version-aware for Oracle 11g, 12c, 18c, 19c, 21c, 23ai and 26ai. Use whenever the user works on Oracle Database PL/SQL code, DBA operations, migrations, code review, documentation or unit tests.
 ---
 
 # Oracle PL/SQL Toolkit — 60s Tech
@@ -186,3 +186,42 @@ auditing, EM Express, DRA and original `exp` desupported in 26ai).
 RMAN, Multitenant, Security, Tuning, ASM, RAC and Data Guard have
 separate official books: link the release-specific source and say when
 this toolkit does not cover the procedure instead of improvising.
+
+## 13. Live database via MCP — SQLcl preferred, bundled Python fallback (read + gated DDL/DML)
+
+Optional. Read `docs/mcp-oracle.md` and `checklists/mcp-ddl-dml.md` before
+the first MCP call. The plugin bundles no credentials; since v0.6.0 it
+bundles a Python MCP server (`mcp/oracle_mcp_server.py`, mock-tested) as
+fallback. Preferred: the user registers Oracle's SQLcl MCP Server
+(`sql -mcp`) locally and saves two
+connections outside Git — `oracle_ro` (CREATE SESSION + SELECT on approved
+schemas) and `oracle_rw` (least privilege, own schema only, no DBA/ANY/
+SYSDBA). Production is read-only unless a written change process says
+otherwise. Without SQLcl, use the bundled Python MCP server
+(`mcp/oracle_mcp_server.py`, `python-oracledb`, preferred over Node;
+SQL*Plus last resort): its request/execute/commit tools enforce the gate
+server-side (dry-run counted, rollback plan mandatory, confirmation
+repeats change_id + SQL hash, destructive repeats object name). Identical
+connections, gate and audit — transport changes, rules do not
+(`docs/mcp-oracle.md`).
+
+- **Read by default**: start on `oracle_ro`, verify user/container/version
+  by query, bound every query (explicit columns, row limit), mask personal
+  data, prefer dictionary/plan evidence over memory.
+- **DDL/DML only on explicit request**, through the mandatory sequence:
+  restate connection/container/schema/exact SQL/impact → dry-run
+  (equivalent SELECT row count for DML; current definition + dependencies
+  for DDL, with implicit-commit warning) → rollback/inverse script
+  prepared (or "not reversible" stated) → show exact final SQL and wait
+  for explicit confirmation for that SQL on that connection (destructive
+  SQL: user repeats the object name) → execute once on `oracle_rw`, DML
+  uncommitted until verification passes, ask before COMMIT unless
+  pre-approved for this change → verify counts, USER_OBJECTS/USER_ERRORS,
+  constraints/indexes/Spatial validation, utPLSQL → append audit log
+  (when, connection, schema, dry-run, exact SQL, confirmation, impact,
+  verification, rollback location; never credentials).
+- **Hard stops**: no SYS/SYSTEM work, no direct dictionary DML, no
+  disabling constraints/triggers to force success, no grant/role changes
+  without a separate explicit request, no credentials in SQL/comments/
+  logs, no silent retries with widened predicates, disconnect and report
+  plainly if the connection/container is not the expected one.
