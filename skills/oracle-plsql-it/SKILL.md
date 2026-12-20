@@ -201,3 +201,6 @@ trasporto, non le regole (`docs/mcp-oracle.md`).
   grant/ruoli senza richiesta esplicita separata, niente credenziali in
   SQL/commenti/log, niente retry silenziosi con predicati allargati,
   disconnetti e dichiara se connessione/container non sono quelli attesi.
+
+
+Windows `password_env` (v0.7.1): use `scripts/Start-ClaudeOracle.ps1` / `docs/windows-password-env.md` (Credential Manager, no external module, session-only variables). Never ask for or print passwords.
