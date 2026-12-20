@@ -5,7 +5,8 @@ Use with `docs/mcp-oracle.md`. Every box, in order, for every write.
 ## Before connecting
 
 - [ ] SQLcl MCP server registered at local/user scope, not committed config
-- [ ] Two saved connections: `oracle_ro` (SELECT only) and `oracle_rw`
+- [ ] Named profile chosen and verified (`oracle_profiles` + `oracle_identity`); prod read-only unless `allow_writes` explicit
+- [ ] Two saved connections per database: `oracle_ro` (SELECT only) and `oracle_rw`
       (least privilege, own schema, no DBA/ANY/SYSDBA)
 - [ ] Credentials only in SQLcl local store / wallet outside Git; nothing
       secret in repo, `.mcp.json`, prompts, SQL comments or logs
@@ -48,6 +49,6 @@ Use with `docs/mcp-oracle.md`. Every box, in order, for every write.
 ## Audit and close
 
 - [ ] Audit log appended: when, connection, schema, dry-run, exact SQL,
-      confirmation, impact, verification, rollback location
+      confirmation (includes profile name), impact, verification, rollback location
 - [ ] Database auditing (unified audit / DBMS_FGA) confirmed where required
 - [ ] Disconnected; summary states what changed and what remains unverified
