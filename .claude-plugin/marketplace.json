@@ -6,10 +6,10 @@
   },
   "plugins": [
     {
-      "description": "Expert/certified-level Oracle PL/SQL, Oracle Spatial and database administration: development, architecture review, documentation and utPLSQL testing, version-aware 11g-26ai, with function + DBA operations reference, official Oracle doc links per release (EN/IT), and optional MCP live-database access (SQLcl preferred, bundled Python server fallback) with gated DDL/DML. Copilot CLI option: .github/skills + MCP config templates (docs/copilot-cli.md).",
+      "description": "Expert/certified-level Oracle PL/SQL, Oracle Spatial and database administration toolkit for Claude Code and GitHub Copilot CLI: architecture/performance/security review, version-aware coding (11g-26ai), utPLSQL tests, PL/SQL + Spatial function reference, DBA operations reference, official Oracle documentation links per release (EN/IT), and optional live-database MCP access: Oracle SQLcl MCP preferred, bundled Python MCP server fallback (mcp/oracle_mcp_server.py, mock-tested); read by default, DDL/DML gated by dry-run, confirmation, rollback and audit; credentials outside Git. Installs as a plugin from the 60stech marketplace in both Claude Code and Copilot CLI.",
       "name": "oracle-plsql-toolkit",
       "source": "./",
-      "version": "0.8.2"
+      "version": "0.9.0"
     }
   ]
 }
