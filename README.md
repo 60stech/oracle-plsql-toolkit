@@ -27,7 +27,7 @@ tabs, so these are collapsible sections with anchor links):
 
 | [Claude Code ↓](#install-claude-code) | [GitHub Copilot CLI ↓](#install-copilot-cli) |
 | --- | --- |
-| Plugin from the marketplace, skills + agents | Project skills in `.github/skills/`, or global skills in `~/.copilot/skills/` |
+| Plugin from the marketplace, skills + agents | Plugin from the marketplace, skills + agents (manual project/global install also supported) |
 
 <a id="install-claude-code"></a>
 
@@ -56,10 +56,29 @@ Credential Manager: `scripts/Start-ClaudeOracle.ps1`
 <a id="install-copilot-cli"></a>
 
 <details>
-<summary><strong>GitHub Copilot CLI</strong> — project or global installation</summary>
+<summary><strong>GitHub Copilot CLI</strong> — install as a plugin from the marketplace</summary>
 
-No marketplace install. Choose **project** scope (skills only in this
-checkout) or **global/user** scope (skills available in every project).
+**Marketplace (recommended, global/user scope):** register this repo as
+the `60stech` marketplace once, then install the plugin. Skills
+(`oracle-plsql`, `oracle-plsql-it`) and the scout/developer/reviewer
+agents are then available in every project, and updates are one command.
+
+```bash
+copilot plugin marketplace add 60stech/oracle-plsql-toolkit
+copilot plugin install oracle-plsql-toolkit@60stech
+```
+
+Inside an interactive Copilot session the same commands work as
+`/plugin marketplace add 60stech/oracle-plsql-toolkit` and
+`/plugin install oracle-plsql-toolkit@60stech`. Manage it with
+`copilot plugin list`, `copilot plugin update oracle-plsql-toolkit` and
+`copilot plugin uninstall oracle-plsql-toolkit`. Then invoke
+`/oracle-plsql` (EN) or `/oracle-plsql-it` (IT), or just ask an Oracle
+question and let Copilot match the skill description.
+
+**Manual alternative — project or global skills:** choose **project**
+scope (skills only in this checkout) or **global/user** scope (skills
+available in every project) without the plugin system.
 
 **Project:** clone the repo and start Copilot inside it. The project
 skills in `.github/skills/` (EN/IT) and
@@ -111,9 +130,11 @@ merged into `~/.copilot/mcp-config.json`, project `.mcp.json` or shared
 from Credential Manager: `scripts/Start-CopilotOracle.ps1`.
 Full steps: [docs/copilot-cli.md](docs/copilot-cli.md).
 
-Note: the Claude Code plugin manifest and the Haiku/Sonnet/Opus agents
-do not load in Copilot CLI; reference docs, templates, checklists, the
-MCP servers and the DDL/DML gate are shared.
+Note: the marketplace plugin ships Copilot agents from `agents-copilot/`
+(no model pin); the Haiku/Sonnet/Opus agents in `agents/` are the Claude
+Code variants. Reference docs, templates, checklists, the MCP servers
+and the DDL/DML gate are shared. MCP live-database access stays opt-in
+(templates below), it is not auto-registered by the plugin install.
 
 </details>
 
@@ -163,7 +184,7 @@ MCP servers and the DDL/DML gate are shared.
   `oracle_rw` (least privilege). Reads are the default; requested DDL/DML
   runs only after dry-run, explicit confirmation of the exact SQL,
   prepared rollback, verification and audit logging.
-- **Copilot CLI (v0.8.0; global install v0.8.2)** — `docs/copilot-cli.md`, `.github/skills/oracle-plsql{,-it}/SKILL.md`, `.github/muse-instructions.md`, MCP config templates, `scripts/Start-CopilotOracle.ps1`. Same reference/MCP/gate; Claude plugin manifest and agents do not load in Copilot CLI.
+- **Copilot CLI (v0.8.0; global install v0.8.2; marketplace plugin v0.9.0)** — `.github/plugin/marketplace.json` + root `plugin.json` (`copilot plugin marketplace add 60stech/oracle-plsql-toolkit`, then `copilot plugin install oracle-plsql-toolkit@60stech`), `agents-copilot/*.agent.md`, `docs/copilot-cli.md`, `.github/skills/oracle-plsql{,-it}/SKILL.md`, `.github/muse-instructions.md`, MCP config templates, `scripts/Start-CopilotOracle.ps1`. Same reference/MCP/gate as Claude Code.
 - **Windows passwords (v0.7.1)** — `scripts/Start-ClaudeOracle.ps1` + `docs/windows-password-env.md`: Credential Manager without external modules; profiles JSON outside Git, session-only `password_env` variables, removed when Claude Code exits. Not yet tested on the maintainer PC.
 - **Static checker** — `scripts/check_plsql.py` (Python 3 stdlib, read-only):
   flags swallowed exceptions, concatenated dynamic SQL, hard-coded
