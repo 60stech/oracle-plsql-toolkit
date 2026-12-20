@@ -1,9 +1,9 @@
-# Oracle MCP connection — read + gated DDL/DML (v0.6.0)
+# Oracle MCP connection — read + gated DDL/DML (v0.7.0)
 
 Optional live-database access for this toolkit. Preferred transport is
 Oracle's official **SQLcl MCP Server** (`sql -mcp`, built into Oracle
 SQLcl): you install SQLcl, save named connections locally, and register the
-server in Claude Code at local/user scope. Since v0.6.0 the plugin also
+server in Claude Code at local/user scope. Since v0.6.0 (multi-database profiles v0.7.0) the plugin also
 **bundles a Python MCP server as loose source** (`mcp/oracle_mcp_server.py`,
 mock tests in `mcp/test_oracle_mcp_server.py`) as the approved fallback
 when SQLcl is unavailable. It bundles no credentials, wallets or connection
@@ -68,7 +68,7 @@ placeholders only. It is an example, not an active `.mcp.json`: copy it to
 your local Claude Code configuration, replace the SQLcl path, and never
 fill it with passwords, hosts you must protect, or wallet paths you share.
 
-## Fallback without SQLcl: bundled Python MCP server (v0.6.0)
+## Fallback without SQLcl: bundled Python MCP server (v0.7.0)
 
 If SQLcl is unavailable, use the bundled **local Python MCP server**
 `mcp/oracle_mcp_server.py` (preferred over Node: mature `python-oracledb`
@@ -93,16 +93,47 @@ audit log. `templates/mcp-oracle-python.example.json` shows the JSON shape
 (placeholders only). Prefer a keychain/wrapper so secrets stay out of shell
 history. `ORACLE_MCP_MOCK=1` runs an in-memory fake for tests/demos only.
 
+### Multiple databases: named profiles (v0.7.0)
+
+One server, many databases. Save a profiles JSON **outside Git**
+(`templates/mcp-oracle-profiles.example.json` is the shape) and point
+`ORACLE_PROFILES_FILE` at it, or pass `ORACLE_PROFILES_JSON` inline.
+Each profile names its environment and RO/RW endpoints by
+**host (IP), port, service, user** and `password_env` — the name of the
+environment variable holding the secret, never a literal password
+(literal `password` keys are rejected). `dsn` may replace
+host/port/service. Example endpoint:
+`{"host":"192.168.1.10","port":1521,"service":"DEVDB","user":"ro_dev","password_env":"ORACLE_DEV_RO_PASSWORD"}`.
+
+Rules enforced in code, not just prompts:
+
+- Every tool takes optional `profile` (default: `default_profile`);
+  `oracle_profiles` lists profiles without secrets. Verify with
+  `oracle_identity {"profile":"prod"}` before trusting a target.
+- `environment: prod/production` is **read-only by default** even if an
+  `rw` endpoint exists; writes need explicit `"allow_writes": true`
+  plus the normal gate. `"readonly": true` locks any profile.
+- A pending DDL/DML change is bound to its profile: dry-run on that
+  profile's RO, execute/commit/rollback on that profile's RW, and the
+  confirmation repeats the profile:
+  `EXECUTE <change_id> <hash> <profile>` (destructive: object name after
+  the profile). Wrong-profile confirmation is rejected.
+- Legacy `ORACLE_RO_*` / `ORACLE_RW_*` keeps working as profile
+  `default`. Audit log records the profile, never passwords/bind values.
+- SQLcl path equivalent: one saved connection pair per database
+  (`dev_ro/dev_rw`, `prod_ro` only); name the connection in every request.
+
+
 Tools (narrow, allowlisted server-side; multi-statement and comments
-rejected): `oracle_identity`, `oracle_query_readonly` (SELECT/WITH, binds,
+rejected): `oracle_profiles`, `oracle_identity`, `oracle_query_readonly` (SELECT/WITH, binds,
 row cap), `oracle_explain_plan`, `oracle_compile_check`,
 `oracle_spatial_validate`, and the gated write pair
 `oracle_dml_request`/`oracle_ddl_request` → `oracle_dml_execute`/
 `oracle_ddl_execute` → `oracle_commit`/`oracle_rollback`. A request
 registers the change (DML: dry-run SELECT counted on RO; rollback plan
 mandatory) and returns `change_id` + SQL hash; execution requires the
-confirmation string `EXECUTE <change_id> <hash>` (destructive: object name
-repeated), runs once on `oracle_rw`, and DML stays uncommitted until
+confirmation string `EXECUTE <change_id> <hash> <profile>` (destructive: object
+name repeated after the profile), runs once on `oracle_rw`, and DML stays uncommitted until
 `oracle_commit` with `COMMIT <change_id>`.
 
 The fallback changes the transport, never the rules:
@@ -124,7 +155,7 @@ The fallback changes the transport, never the rules:
 - Pin and review dependencies (`python-oracledb`, MCP SDK) like any
   executable code: this server runs with your database credentials.
 
-The bundled server is mock-tested (10 tests: read allowlist, gate,
+The bundled server is mock-tested (13 tests: multi-profile routing, prod read-only, read allowlist, gate,
 destructive confirmation, commit/rollback, audit without bind values) but
 not live-tested against a real Oracle database yet; first use read-only
 on a development instance, same as SQLcl.
