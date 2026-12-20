@@ -27,7 +27,7 @@ tabs, so these are collapsible sections with anchor links):
 
 | [Claude Code ↓](#install-claude-code) | [GitHub Copilot CLI ↓](#install-copilot-cli) |
 | --- | --- |
-| Plugin from the marketplace, skills + agents | Clone the repo, project skills in `.github/skills/` |
+| Plugin from the marketplace, skills + agents | Project skills in `.github/skills/`, or global skills in `~/.copilot/skills/` |
 
 <a id="install-claude-code"></a>
 
@@ -56,10 +56,13 @@ Credential Manager: `scripts/Start-ClaudeOracle.ps1`
 <a id="install-copilot-cli"></a>
 
 <details>
-<summary><strong>GitHub Copilot CLI</strong> — clone and use the project skills</summary>
+<summary><strong>GitHub Copilot CLI</strong> — project or global installation</summary>
 
-No marketplace install: clone the repo and start Copilot inside it.
-The project skills in `.github/skills/` (EN/IT) and
+No marketplace install. Choose **project** scope (skills only in this
+checkout) or **global/user** scope (skills available in every project).
+
+**Project:** clone the repo and start Copilot inside it. The project
+skills in `.github/skills/` (EN/IT) and
 `.github/muse-instructions.md` are discovered automatically.
 
 ```bash
@@ -77,9 +80,28 @@ Then, inside Copilot CLI:
 performance, 19c compatibility and missing utPLSQL tests. Do not edit files.
 ```
 
-For personal use in every project, copy `.github/skills/oracle-plsql/`
-(or `oracle-plsql-it/`) to `~/.copilot/skills/` and keep this checkout
-available for `docs/`, `checklists/`, `templates/` and `mcp/`.
+**Global/user:** keep the clone in a stable folder (the skill points to
+its `docs/`, `checklists/`, `templates/` and `mcp/`), then copy both
+skill folders to your personal Copilot skills directory. On macOS/Linux:
+
+```bash
+mkdir -p ~/.copilot/skills
+cp -R .github/skills/oracle-plsql .github/skills/oracle-plsql-it ~/.copilot/skills/
+```
+
+On Windows PowerShell, from the clone:
+
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.copilot\skills" | Out-Null
+Copy-Item -Recurse -Force .github\skills\oracle-plsql, .github\skills\oracle-plsql-it "$env:USERPROFILE\.copilot\skills\"
+```
+
+Then start `copilot` in any project and run `/skills reload` and
+`/skills list`. `~/.agents/skills/` is an alternative personal location;
+use one location, not both, to avoid duplicate skills. To update: `git
+pull` in the clone and repeat the copy. Global MCP registration goes in
+`~/.copilot/mcp-config.json` (or `copilot mcp add ...`), with absolute
+paths to this clone and credentials/profile files outside Git.
 
 Optional live-database MCP access (read-only tools by default):
 `templates/copilot-mcp-config.example.json` (bundled Python server) or
@@ -141,7 +163,7 @@ MCP servers and the DDL/DML gate are shared.
   `oracle_rw` (least privilege). Reads are the default; requested DDL/DML
   runs only after dry-run, explicit confirmation of the exact SQL,
   prepared rollback, verification and audit logging.
-- **Copilot CLI (v0.8.0)** — `docs/copilot-cli.md`, `.github/skills/oracle-plsql{,-it}/SKILL.md`, `.github/muse-instructions.md`, MCP config templates, `scripts/Start-CopilotOracle.ps1`. Same reference/MCP/gate; Claude plugin manifest and agents do not load in Copilot CLI.
+- **Copilot CLI (v0.8.0; global install v0.8.2)** — `docs/copilot-cli.md`, `.github/skills/oracle-plsql{,-it}/SKILL.md`, `.github/muse-instructions.md`, MCP config templates, `scripts/Start-CopilotOracle.ps1`. Same reference/MCP/gate; Claude plugin manifest and agents do not load in Copilot CLI.
 - **Windows passwords (v0.7.1)** — `scripts/Start-ClaudeOracle.ps1` + `docs/windows-password-env.md`: Credential Manager without external modules; profiles JSON outside Git, session-only `password_env` variables, removed when Claude Code exits. Not yet tested on the maintainer PC.
 - **Static checker** — `scripts/check_plsql.py` (Python 3 stdlib, read-only):
   flags swallowed exceptions, concatenated dynamic SQL, hard-coded
