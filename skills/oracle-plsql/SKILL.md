@@ -226,3 +226,6 @@ connections, gate and audit — transport changes, rules do not
   without a separate explicit request, no credentials in SQL/comments/
   logs, no silent retries with widened predicates, disconnect and report
   plainly if the connection/container is not the expected one.
+
+
+Windows `password_env` (v0.7.1): use `scripts/Start-ClaudeOracle.ps1` / `docs/windows-password-env.md` (Credential Manager, no external module, session-only variables). Never ask for or print passwords.
