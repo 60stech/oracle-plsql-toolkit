@@ -1,0 +1,7 @@
+*.log
+*.tmp
+.env
+*.wallet
+tnsnames.ora
+sqlnet.ora
+__pycache__/
