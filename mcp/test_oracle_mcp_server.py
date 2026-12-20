@@ -12,14 +12,15 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from oracle_mcp_server import (  # noqa: E402
-    GateError, MockConnection, OracleMCP, handle, normalise_sql, sql_hash)
+    GateError, MockConnection, OracleMCP, handle, load_profiles, normalise_sql, sql_hash)
 
 
 def make_server(**kw):
     conns = {}
-    def connect(role):
-        conns[role] = MockConnection(role)
-        return conns[role]
+    def connect(profile, role, endpoint=None):
+        conns[(profile, role)] = MockConnection(f"{profile}:{role}")
+        if profile == "default": conns[role] = conns[(profile, role)]
+        return conns[(profile, role)]
     return OracleMCP(connect=connect, **kw), conns
 
 
@@ -72,13 +73,13 @@ class WriteGate(unittest.TestCase):
                                     "confirmation": "go ahead"})
         done = srv.oracle_dml_execute({
             "change_id": req["change_id"],
-            "confirmation": f"EXECUTE {req['change_id']} {req['sql_hash']}"})
+            "confirmation": f"EXECUTE {req['change_id']} {req['sql_hash']} default"})
         self.assertTrue(done["executed"])
         self.assertFalse(done["committed"])
         with self.assertRaises(GateError):  # execute once only
             srv.oracle_dml_execute({
                 "change_id": req["change_id"],
-                "confirmation": f"EXECUTE {req['change_id']} {req['sql_hash']}"})
+                "confirmation": f"EXECUTE {req['change_id']} {req['sql_hash']} default"})
         with self.assertRaises(GateError):  # commit gate
             srv.oracle_commit({"change_id": req["change_id"],
                                "confirmation": "yes"})
@@ -107,10 +108,10 @@ class WriteGate(unittest.TestCase):
         with self.assertRaises(GateError):
             srv.oracle_ddl_execute({
                 "change_id": req["change_id"],
-                "confirmation": f"EXECUTE {req['change_id']} {req['sql_hash']}"})
+                "confirmation": f"EXECUTE {req['change_id']} {req['sql_hash']} default"})
         done = srv.oracle_ddl_execute({
             "change_id": req["change_id"],
-            "confirmation": f"EXECUTE {req['change_id']} {req['sql_hash']} OLD_T"})
+            "confirmation": f"EXECUTE {req['change_id']} {req['sql_hash']} default OLD_T"})
         self.assertTrue(done["committed"])  # DDL implicit commit
 
     def test_rollback_path(self):
@@ -121,7 +122,7 @@ class WriteGate(unittest.TestCase):
             "rollback_plan": "transaction rollback before commit"})
         srv.oracle_dml_execute({
             "change_id": req["change_id"],
-            "confirmation": f"EXECUTE {req['change_id']} {sql_hash(req['sql'])}"})
+            "confirmation": f"EXECUTE {req['change_id']} {sql_hash(req['sql'])} default"})
         srv.oracle_rollback({"change_id": req["change_id"]})
         self.assertEqual(conns["rw"].rollbacks, 1)
 
@@ -130,7 +131,7 @@ class ProtocolAndAudit(unittest.TestCase):
     def test_jsonrpc_flow(self):
         srv, _ = make_server()
         init = handle(srv, {"jsonrpc": "2.0", "id": 1, "method": "initialize"})
-        self.assertEqual(init["result"]["serverInfo"]["version"], "0.6.0")
+        self.assertEqual(init["result"]["serverInfo"]["version"], "0.7.0")
         self.assertIsNone(handle(srv, {"method": "notifications/initialized"}))
         tools = handle(srv, {"id": 2, "method": "tools/list"})
         names = {t["name"] for t in tools["result"]["tools"]}
@@ -151,6 +152,58 @@ class ProtocolAndAudit(unittest.TestCase):
             self.assertNotIn("secret-value", text)
             json.loads(text.strip())
 
+
+class MultiProfile(unittest.TestCase):
+    CFG = {"ORACLE_PROFILES_JSON": json.dumps({
+        "default_profile": "dev",
+        "profiles": {
+            "dev": {"environment": "dev",
+                    "ro": {"host": "10.0.0.1", "port": 1521, "service": "DEVDB",
+                           "user": "ro_dev", "password_env": "DEV_RO_PW"},
+                    "rw": {"host": "10.0.0.1", "port": 1521, "service": "DEVDB",
+                           "user": "rw_dev", "password_env": "DEV_RW_PW"}},
+            "prod": {"environment": "prod",
+                     "ro": {"host": "10.0.0.2", "port": 1522, "service": "PRODDB",
+                            "user": "ro_prod", "password_env": "PROD_RO_PW"},
+                     "rw": {"host": "10.0.0.2", "port": 1522, "service": "PRODDB",
+                            "user": "rw_prod", "password_env": "PROD_RW_PW"}}}})}
+    def test_load_profiles_prod_readonly_and_dsn(self):
+        profiles, default = load_profiles(self.CFG)
+        self.assertEqual(default, "dev")
+        self.assertFalse(profiles["dev"].readonly)
+        self.assertTrue(profiles["prod"].readonly)  # prod default RO
+        self.assertEqual(profiles["prod"].ro.resolved_dsn(), "//10.0.0.2:1522/PRODDB")
+    def test_literal_password_rejected(self):
+        bad = {"ORACLE_PROFILES_JSON": json.dumps({"profiles": {"dev": {
+            "ro": {"host": "h", "service": "S", "user": "u", "password": "x"}}}})}
+        with self.assertRaises(GateError): load_profiles(bad)
+    def test_profile_routing_and_prod_write_blocked(self):
+        profiles, default = load_profiles(self.CFG)
+        srv, conns = make_server(profiles=profiles, default_profile=default)
+        listed = srv.oracle_profiles({})
+        self.assertEqual([x["name"] for x in listed["profiles"]], ["dev", "prod"])
+        self.assertNotIn("password", json.dumps(listed).replace("password_env", ""))
+        ident = srv.oracle_identity({"profile": "prod"})
+        self.assertEqual(ident["profile"], "prod"); self.assertTrue(ident["readonly"])
+        with self.assertRaises(GateError):
+            srv.oracle_query_readonly({"profile": "nope", "sql": "SELECT 1 FROM DUAL"})
+        with self.assertRaises(GateError):  # prod write request blocked
+            srv.oracle_dml_request({"profile": "prod", "sql": "DELETE FROM t WHERE id=1",
+                "dry_run_select": "SELECT * FROM t WHERE id=1", "rollback_plan": "x"})
+        req = srv.oracle_dml_request({"profile": "dev",
+            "sql": "UPDATE t SET a=1 WHERE id=:i", "binds": {"i": 1},
+            "dry_run_select": "SELECT * FROM t WHERE id=:i", "rollback_plan": "undo"})
+        self.assertEqual(req["profile"], "dev")
+        with self.assertRaises(GateError):  # wrong profile in confirmation
+            srv.oracle_dml_execute({"change_id": req["change_id"],
+                "confirmation": f"EXECUTE {req['change_id']} {req['sql_hash']} prod"})
+        done = srv.oracle_dml_execute({"change_id": req["change_id"],
+            "confirmation": f"EXECUTE {req['change_id']} {req['sql_hash']} dev"})
+        self.assertEqual(done["profile"], "dev")
+        srv.oracle_commit({"change_id": req["change_id"],
+                           "confirmation": f"COMMIT {req['change_id']}"})
+        self.assertEqual(conns[("dev", "rw")].commits, 1)
+        self.assertNotIn(("prod", "rw"), conns)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
