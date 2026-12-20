@@ -1,0 +1,51 @@
+{
+  "_comment": "EXAMPLE ONLY. Save the profiles object to a JSON file OUTSIDE Git and point ORACLE_PROFILES_FILE at it, or pass ORACLE_PROFILES_JSON. Passwords only via password_env (env/keychain), never literal. Prod is read-only unless allow_writes:true. See docs/mcp-oracle.md.",
+  "default_profile": "dev",
+  "profiles": {
+    "dev": {
+      "environment": "dev",
+      "ro": {
+        "host": "192.168.1.10",
+        "port": 1521,
+        "service": "DEVDB",
+        "user": "ro_dev",
+        "password_env": "ORACLE_DEV_RO_PASSWORD"
+      },
+      "rw": {
+        "host": "192.168.1.10",
+        "port": 1521,
+        "service": "DEVDB",
+        "user": "rw_dev",
+        "password_env": "ORACLE_DEV_RW_PASSWORD"
+      }
+    },
+    "test": {
+      "environment": "test",
+      "ro": {
+        "host": "192.168.1.11",
+        "port": 1521,
+        "service": "TESTDB",
+        "user": "ro_test",
+        "password_env": "ORACLE_TEST_RO_PASSWORD"
+      },
+      "rw": {
+        "host": "192.168.1.11",
+        "port": 1521,
+        "service": "TESTDB",
+        "user": "rw_test",
+        "password_env": "ORACLE_TEST_RW_PASSWORD"
+      }
+    },
+    "prod": {
+      "environment": "prod",
+      "readonly": true,
+      "ro": {
+        "host": "192.168.1.12",
+        "port": 1521,
+        "service": "PRODDB",
+        "user": "ro_prod",
+        "password_env": "ORACLE_PROD_RO_PASSWORD"
+      }
+    }
+  }
+}

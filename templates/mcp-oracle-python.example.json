@@ -1,1 +1,24 @@
-{"_comment":"EXAMPLE ONLY - not an active .mcp.json. Bundled Python fallback (mcp/oracle_mcp_server.py) when SQLcl is unavailable. Credentials ONLY via environment/keychain outside Git - placeholders here, never real passwords. See docs/mcp-oracle.md.","mcpServers":{"oracle-python":{"command":"python3","args":["/absolute/path/to/oracle-plsql-toolkit/mcp/oracle_mcp_server.py"],"env":{"ORACLE_RO_USER":"<ro_user>","ORACLE_RO_PASSWORD":"<from-keychain>","ORACLE_RO_DSN":"//<host>:1521/<service>","ORACLE_RW_USER":"<rw_user>","ORACLE_RW_PASSWORD":"<from-keychain>","ORACLE_RW_DSN":"//<host>:1521/<service>","ORACLE_MCP_AUDIT_LOG":"/absolute/path/outside/repo/oracle-mcp-audit.jsonl"}}}}
+{
+  "_comment": "EXAMPLE ONLY - not an active .mcp.json. Multi-database profiles via ORACLE_PROFILES_FILE outside Git (templates/mcp-oracle-profiles.example.json); legacy ORACLE_RO_*/ORACLE_RW_* = profile default. Passwords only env/keychain. See docs/mcp-oracle.md.",
+  "mcpServers": {
+    "oracle-python": {
+      "command": "python3",
+      "args": [
+        "/absolute/path/to/oracle-plsql-toolkit/mcp/oracle_mcp_server.py"
+      ],
+      "env": {
+        "ORACLE_RO_USER": "<ro_user>",
+        "ORACLE_RO_PASSWORD": "<from-keychain>",
+        "ORACLE_RO_DSN": "//<host>:1521/<service>",
+        "ORACLE_RW_USER": "<rw_user>",
+        "ORACLE_RW_PASSWORD": "<from-keychain>",
+        "ORACLE_RW_DSN": "//<host>:1521/<service>",
+        "ORACLE_MCP_AUDIT_LOG": "/absolute/path/outside/repo/oracle-mcp-audit.jsonl",
+        "ORACLE_PROFILES_FILE": "/absolute/path/outside/repo/oracle-profiles.json",
+        "ORACLE_DEV_RO_PASSWORD": "<from-keychain>",
+        "ORACLE_DEV_RW_PASSWORD": "<from-keychain>",
+        "ORACLE_PROD_RO_PASSWORD": "<from-keychain>"
+      }
+    }
+  }
+}
