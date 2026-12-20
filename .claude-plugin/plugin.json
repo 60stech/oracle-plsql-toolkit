@@ -3,7 +3,7 @@
     "name": "60s Tech",
     "url": "https://60stech.it"
   },
-  "description": "Expert/certified-level Oracle PL/SQL, Oracle Spatial and database administration toolkit for Claude Code: architecture/performance/security review, version-aware coding (11g-26ai), utPLSQL tests, PL/SQL + Spatial function reference, DBA operations reference and official Oracle documentation links per release (EN/IT).",
+  "description": "Expert/certified-level Oracle PL/SQL, Oracle Spatial and database administration toolkit for Claude Code: architecture/performance/security review, version-aware coding (11g-26ai), utPLSQL tests, PL/SQL + Spatial function reference, DBA operations reference, official Oracle documentation links per release (EN/IT), and optional live-database MCP access: Oracle SQLcl MCP preferred, bundled Python MCP server fallback (mcp/oracle_mcp_server.py, mock-tested); read by default, DDL/DML gated by dry-run, confirmation, rollback and audit; credentials outside Git.",
   "homepage": "https://github.com/60stech/oracle-plsql-toolkit",
   "keywords": [
     "certified",
@@ -14,17 +14,20 @@
     "dba",
     "documentation",
     "expert",
+    "mcp",
     "oracle",
     "oracle-spatial",
     "performance",
     "plsql",
+    "python",
     "sdo-geometry",
     "security",
+    "sqlcl",
     "testing",
     "utplsql"
   ],
   "license": "MIT",
   "name": "oracle-plsql-toolkit",
   "repository": "https://github.com/60stech/oracle-plsql-toolkit",
-  "version": "0.4.0"
+  "version": "0.6.0"
 }
