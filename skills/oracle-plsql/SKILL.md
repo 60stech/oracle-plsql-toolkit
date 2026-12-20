@@ -229,3 +229,18 @@ connections, gate and audit — transport changes, rules do not
 
 
 Windows `password_env` (v0.7.1): use `scripts/Start-ClaudeOracle.ps1` / `docs/windows-password-env.md` (Credential Manager, no external module, session-only variables). Never ask for or print passwords.
+
+## 14. GitHub Copilot CLI option (v0.8.0)
+
+A Copilot CLI copy lives in `.github/skills/` so Copilot CLI discovers it as a
+project skill; the same folder can be copied to `~/.copilot/skills/` or
+`~/.agents/skills/` for personal use. Reload with `/skills reload`, check
+with `/skills list`, invoke explicitly as `/oracle-plsql`. Reference files
+stay in this toolkit (`docs/`, `checklists/`, `templates/`, `mcp/`): when
+copying the skill alone into another project, also copy or point to those
+folders, otherwise read only this file and say which reference is missing.
+MCP setup for Copilot CLI: `docs/copilot-cli.md` and
+`templates/copilot-mcp-config.example.json` (Python, read-only tools by
+default) / `templates/copilot-mcp-sqlcl.example.json` (SQLcl preferred).
+The DDL/DML gate in section 13 is unchanged: Copilot tool approvals do not
+replace dry-run, exact-SQL confirmation, rollback and audit.
