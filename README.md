@@ -11,13 +11,13 @@ validation) and a **database administration (DBA)** reference
 (instance/CDB-PDB, storage, users, scheduler, backup overview,
 monitoring, patching; baseline Administrator's Guide 12.1 PDF supplied
 by the maintainer, version notes 19c/21c/23ai/26ai) and optional
-**live-database access via Oracle's SQLcl MCP Server** (v0.5.0): read by
-default on a SELECT-only connection, DDL/DML only on explicit request
-through dry-run, confirmation gate, prepared rollback and audit log.
-Credentials stay in SQLcl saved connections outside Git; the plugin
-bundles no MCP server or secrets. No SQLcl? Approved fallback is a local
-Python MCP server (`python-oracledb`, preferred over Node) under the same
-gate — see `docs/mcp-oracle.md`.
+**live-database access via MCP** (v0.6.0): Oracle's SQLcl MCP Server
+preferred, bundled Python MCP server (`mcp/oracle_mcp_server.py`,
+mock-tested) as fallback. Read by default on a SELECT-only connection,
+DDL/DML only on explicit request through dry-run, confirmation gate,
+prepared rollback and audit log. Credentials stay outside Git (SQLcl saved
+connections or environment/keychain); the plugin bundles no secrets —
+see `docs/mcp-oracle.md`.
 
 ## Install
 
@@ -68,13 +68,16 @@ claude plugin install oracle-plsql-toolkit@60stech
   `docs/oracle-official-references.md` with official Oracle documentation
   links per release (11g-23ai). Assumes expert knowledge; not a tutorial
   and not an Oracle certification.
-- **MCP live database (v0.5.0)** — `docs/mcp-oracle.md` +
-  `checklists/mcp-ddl-dml.md` + `templates/mcp-oracle.example.json`
-  (example only, placeholders): register Oracle SQLcl MCP (`sql -mcp`) at
-  local/user scope with two saved connections, `oracle_ro` (SELECT only)
-  and `oracle_rw` (least privilege). Reads are the default; requested
-  DDL/DML runs only after dry-run, explicit confirmation of the exact
-  SQL, prepared rollback, verification and audit logging.
+- **MCP live database (v0.6.0)** — `docs/mcp-oracle.md` +
+  `checklists/mcp-ddl-dml.md` + `templates/mcp-oracle.example.json` +
+  `templates/mcp-oracle-python.example.json` (examples only, placeholders)
+  + bundled Python server `mcp/oracle_mcp_server.py` with mock tests
+  `mcp/test_oracle_mcp_server.py` and `mcp/requirements.txt`. Register
+  Oracle SQLcl MCP (`sql -mcp`, preferred) or the Python fallback at
+  local/user scope with two connections, `oracle_ro` (SELECT only) and
+  `oracle_rw` (least privilege). Reads are the default; requested DDL/DML
+  runs only after dry-run, explicit confirmation of the exact SQL,
+  prepared rollback, verification and audit logging.
 - **Static checker** — `scripts/check_plsql.py` (Python 3 stdlib, read-only):
   flags swallowed exceptions, concatenated dynamic SQL, hard-coded
   credentials, `SELECT *`, `DBMS_JOB`, autonomous transactions and more.
@@ -91,10 +94,11 @@ one executable script. Before installing anything — ours included:
 1. Read `skills/*/SKILL.md` and `agents/*.md`: what tools each agent gets.
 2. Read `scripts/check_plsql.py`: stdlib only, reads files you pass, no
    network, no writes, no subprocesses, no secrets.
-3. Check for hooks/MCP servers: this plugin bundles none and starts
-   nothing. MCP access is opt-in: you register Oracle SQLcl yourself
-   (`docs/mcp-oracle.md`), with credentials in SQLcl saved connections
-   outside Git and a SELECT-only user for reads.
+3. Check for hooks/MCP servers: no hooks, and nothing auto-starts. The
+   bundled Python MCP server (`mcp/oracle_mcp_server.py`) is executable
+   code that would run with your DB credentials: read it and its tests
+   before registering it. MCP access is opt-in either way
+   (`docs/mcp-oracle.md`), credentials outside Git, SELECT-only reads.
 4. Install first in a throwaway project with Git backup of `.claude`.
 5. Test read-only: ask the scout agent to map a package before letting
    any agent edit code.
@@ -106,7 +110,8 @@ one executable script. Before installing anything — ours included:
   the gate, write — but MCP is not change management or a backup: always
   compile and run utPLSQL on a real instance (or a container: Oracle
   Database Free 23ai) before production, and first-test MCP read-only on
-  a development instance. Not yet live-tested through MCP by 60s Tech.
+  a development instance. Python server mock-tested only; not yet
+  live-tested through MCP by 60s Tech.
 - Version matrix is a guide, not a substitute for official Oracle release
   notes at your patch level.
 - Oracle Spatial licensing depends on edition/version: Locator vs full
