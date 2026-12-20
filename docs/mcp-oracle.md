@@ -1,10 +1,13 @@
-# Oracle MCP connection — read + gated DDL/DML (v0.5.0)
+# Oracle MCP connection — read + gated DDL/DML (v0.6.0)
 
-Optional live-database access for this toolkit through Oracle's official
-**SQLcl MCP Server** (`sql -mcp`, built into Oracle SQLcl). The plugin does
-not bundle an MCP server, credentials, wallets or connection strings: you
-install SQLcl, save named connections locally, and register the server in
-Claude Code at local/user scope. Skill rules in
+Optional live-database access for this toolkit. Preferred transport is
+Oracle's official **SQLcl MCP Server** (`sql -mcp`, built into Oracle
+SQLcl): you install SQLcl, save named connections locally, and register the
+server in Claude Code at local/user scope. Since v0.6.0 the plugin also
+**bundles a Python MCP server as loose source** (`mcp/oracle_mcp_server.py`,
+mock tests in `mcp/test_oracle_mcp_server.py`) as the approved fallback
+when SQLcl is unavailable. It bundles no credentials, wallets or connection
+strings either way. Skill rules in
 `skills/oracle-plsql/SKILL.md` §13 (EN) / `skills/oracle-plsql-it/SKILL.md`
 §13 (IT) and `checklists/mcp-ddl-dml.md` govern every call.
 
@@ -65,14 +68,42 @@ placeholders only. It is an example, not an active `.mcp.json`: copy it to
 your local Claude Code configuration, replace the SQLcl path, and never
 fill it with passwords, hosts you must protect, or wallet paths you share.
 
-## Fallback without SQLcl: Python MCP server (preferred over Node)
+## Fallback without SQLcl: bundled Python MCP server (v0.6.0)
 
-If SQLcl is unavailable, the approved fallback is a **local Python MCP
-server** using Oracle's `python-oracledb` driver — preferred over a Node
-server because the driver is mature, thin mode needs no Oracle Instant
-Client in many cases, and transaction/bind-variable/audit control is
-cleaner. SQL*Plus is a last resort only: no native MCP, fragile output
-parsing, safety and audit all hand-built.
+If SQLcl is unavailable, use the bundled **local Python MCP server**
+`mcp/oracle_mcp_server.py` (preferred over Node: mature `python-oracledb`
+driver, thin mode often needs no Oracle Instant Client, cleaner
+transaction/bind-variable/audit control). SQL*Plus is a last resort only:
+no native MCP, fragile output parsing, safety and audit all hand-built.
+
+Setup:
+
+```bash
+pip install -r mcp/requirements.txt   # oracledb; review/pin first
+python3 mcp/test_oracle_mcp_server.py # mock tests, no DB/credentials
+claude mcp add --transport stdio oracle-python \
+  --env ORACLE_RO_USER=<ro_user> --env ORACLE_RO_PASSWORD=<from-keychain> \
+  --env ORACLE_RO_DSN=//<host>:1521/<service> \
+  -- python3 /absolute/path/to/oracle-plsql-toolkit/mcp/oracle_mcp_server.py
+```
+
+Add the `ORACLE_RW_*` trio only where writes are allowed, and
+`ORACLE_MCP_AUDIT_LOG=/path/outside/repo/audit.jsonl` for the append-only
+audit log. `templates/mcp-oracle-python.example.json` shows the JSON shape
+(placeholders only). Prefer a keychain/wrapper so secrets stay out of shell
+history. `ORACLE_MCP_MOCK=1` runs an in-memory fake for tests/demos only.
+
+Tools (narrow, allowlisted server-side; multi-statement and comments
+rejected): `oracle_identity`, `oracle_query_readonly` (SELECT/WITH, binds,
+row cap), `oracle_explain_plan`, `oracle_compile_check`,
+`oracle_spatial_validate`, and the gated write pair
+`oracle_dml_request`/`oracle_ddl_request` → `oracle_dml_execute`/
+`oracle_ddl_execute` → `oracle_commit`/`oracle_rollback`. A request
+registers the change (DML: dry-run SELECT counted on RO; rollback plan
+mandatory) and returns `change_id` + SQL hash; execution requires the
+confirmation string `EXECUTE <change_id> <hash>` (destructive: object name
+repeated), runs once on `oracle_rw`, and DML stays uncommitted until
+`oracle_commit` with `COMMIT <change_id>`.
 
 The fallback changes the transport, never the rules:
 
@@ -93,10 +124,10 @@ The fallback changes the transport, never the rules:
 - Pin and review dependencies (`python-oracledb`, MCP SDK) like any
   executable code: this server runs with your database credentials.
 
-This toolkit does not bundle the Python server either: it documents the
-contract above so you (or the agent, in a separate reviewed project) can
-implement it. Not live-tested by 60s Tech; first use read-only on a
-development instance, same as SQLcl.
+The bundled server is mock-tested (10 tests: read allowlist, gate,
+destructive confirmation, commit/rollback, audit without bind values) but
+not live-tested against a real Oracle database yet; first use read-only
+on a development instance, same as SQLcl.
 
 ## Read path (default)
 
@@ -168,5 +199,5 @@ MCP access does not replace change management, backups, or testing on a
 real instance. Tool names, restrict levels and saved-connection behaviour
 depend on the SQLcl release: verify against the official Oracle page for
 your version. This toolkit has not been live-tested against a real Oracle
-database through MCP yet; first use must be read-only on a development
+database through MCP yet (Python server: mock tests only); first use must be read-only on a development
 instance.
