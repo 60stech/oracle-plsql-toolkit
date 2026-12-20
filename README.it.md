@@ -33,6 +33,13 @@ claude plugin marketplace add 60stech/oracle-plsql-toolkit
 claude plugin install oracle-plsql-toolkit@60stech
 ```
 
+GitHub Copilot CLI: skill di progetto in `.github/skills/` (EN/IT) più
+`.github/muse-instructions.md`; template MCP
+`templates/copilot-mcp-config.example.json` (Python, tool sola lettura di
+default) e `templates/copilot-mcp-sqlcl.example.json` (SQLcl).
+Passi completi: `docs/copilot-cli.md`. Windows:
+`scripts/Start-CopilotOracle.ps1`.
+
 ## Contenuto
 
 - **Skill** — `oracle-plsql` (EN) e `oracle-plsql-it` (IT): regole di
@@ -70,6 +77,7 @@ claude plugin install oracle-plsql-toolkit@60stech
   ufficiale Oracle per release (11g-23ai). Presuppone conoscenza esperta;
   non è un tutorial né una certificazione Oracle.
 - **Database live MCP
+- **Copilot CLI (v0.8.0)** — `docs/copilot-cli.md`, `.github/skills/oracle-plsql{,-it}/SKILL.md`, `.github/muse-instructions.md`, template config MCP, `scripts/Start-CopilotOracle.ps1`. Stessi reference/MCP/gate; manifest plugin Claude e agenti non si caricano in Copilot CLI.
 - **Password Windows (v0.7.1)** — `scripts/Start-ClaudeOracle.ps1` + `docs/windows-password-env.md`: Credential Manager senza moduli esterni; JSON profili fuori da Git, variabili `password_env` solo di sessione, rimosse alla chiusura di Claude Code. Non ancora provato sul PC del maintainer.
  (v0.7.0)** — `docs/mcp-oracle.md` +
   `checklists/mcp-ddl-dml.md` + `templates/mcp-oracle.example.json` +
