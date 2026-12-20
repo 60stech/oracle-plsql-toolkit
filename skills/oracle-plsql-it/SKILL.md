@@ -204,3 +204,19 @@ trasporto, non le regole (`docs/mcp-oracle.md`).
 
 
 Windows `password_env` (v0.7.1): use `scripts/Start-ClaudeOracle.ps1` / `docs/windows-password-env.md` (Credential Manager, no external module, session-only variables). Never ask for or print passwords.
+
+## 14. Opzione GitHub Copilot CLI (v0.8.0)
+
+Una copia per Copilot CLI vive in `.github/skills/` così Copilot CLI la scopre come
+skill di progetto; la stessa cartella può essere copiata in
+`~/.copilot/skills/` o `~/.agents/skills/` per uso personale. Ricarica con
+`/skills reload`, verifica con `/skills list`, invoca esplicitamente con
+`/oracle-plsql-it`. I file di riferimento restano in questo toolkit
+(`docs/`, `checklists/`, `templates/`, `mcp/`): copiando la sola skill in
+un altro progetto, copia o indica anche quelle cartelle, altrimenti leggi
+solo questo file e dichiara quale riferimento manca.
+Configurazione MCP per Copilot CLI: `docs/copilot-cli.md` e
+`templates/copilot-mcp-config.example.json` (Python, tool sola lettura di
+default) / `templates/copilot-mcp-sqlcl.example.json` (SQLcl preferito).
+Il gate DDL/DML della sezione 13 non cambia: le approvazioni tool di
+Copilot non sostituiscono dry-run, conferma SQL esatto, rollback e audit.
