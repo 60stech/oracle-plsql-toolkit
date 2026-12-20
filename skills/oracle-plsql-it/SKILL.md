@@ -1,6 +1,6 @@
 ---
 name: oracle-plsql-it
-description: Sviluppo, revisione architetturale, documentazione e test utPLSQL Oracle PL/SQL e Oracle Spatial a livello esperto/certificato (package, procedure, funzioni, trigger, SQL dinamico, performance, sicurezza, utPLSQL). Compatibilità versioni Oracle 11g, 12c, 18c, 19c, 21c e 23ai. Da usare per sviluppo, migrazioni, code review, documentazione o test unitari su Oracle Database.
+description: Sviluppo, revisione architetturale, documentazione, test utPLSQL e amministrazione database (operazioni DBA: istanza/CDB-PDB, storage, utenti/privilegi, scheduler, panoramica backup, monitoraggio, patching) Oracle PL/SQL e Spatial a livello esperto/certificato. Compatibilità versioni Oracle 11g, 12c, 18c, 19c, 21c, 23ai e 26ai. Da usare per sviluppo, operazioni DBA, migrazioni, code review, documentazione o test unitari su Oracle Database.
 ---
 
 # Oracle PL/SQL Toolkit — 60s Tech (italiano)
@@ -139,5 +139,24 @@ audit; Spatial con evidenze SRID/datum/tolleranza e indice.
 Funzioni PL/SQL/SQL comuni: `docs/plsql-function-reference.md`. Operatori e
 funzioni Spatial comuni: `docs/spatial-function-reference.md` (firme, esempi,
 caveat, versioni minime). Link documentazione ufficiale Oracle per release
-(11g-23ai): `docs/oracle-official-references.md` — cita la pagina della
+(11g-26ai): `docs/oracle-official-references.md` — cita la pagina della
 release specifica, mai copiare testi lunghi di documentazione.
+
+## 12. Amministrazione database (operazioni DBA)
+
+Per istanza/CDB-PDB, storage, utenti/privilegi/profili, Scheduler/Resource
+Manager, manutenzione statistiche, panoramica backup/recovery, monitoraggio/
+diagnosi, patching/upgrade o incidenti, leggi prima
+`docs/database-administration-reference.md` e `checklists/dba-operations.md`.
+Non negoziabili: conferma container target + versione/RU/edizione prima di
+ogni comando; dichiara raggio d'impatto e reversibilità (backup/restore
+point verificato + script inverso); evidenze dizionario/alert log prima e
+dopo; mai `SHUTDOWN ABORT` di routine, cancellazione OS di redo/control/
+data/archive file, DML diretto su dizionario SYS, parametri nascosti `_`
+senza Oracle Support, o AWR/ASH/ADDM senza verifica licenza Diagnostics/
+Tuning Pack. Le procedure dell'Administrator's Guide 12.1 sono baseline
+storica, non prova su 19c/21c/23ai/26ai (solo multitenant da 21c; audit
+tradizionale, EM Express, DRA ed `exp` originale desupportati in 26ai).
+RMAN, Multitenant, Security, Tuning, ASM, RAC e Data Guard hanno libri
+ufficiali separati: linka la fonte della release e dichiara quando il
+toolkit non copre la procedura invece di improvvisare.
