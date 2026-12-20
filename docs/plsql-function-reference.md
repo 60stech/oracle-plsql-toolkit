@@ -1129,3 +1129,139 @@ are sketches; the Packages and Types Reference (`arpls/`) is authoritative.
 - When in doubt, open the release-matched book from
   [`docs/oracle-official-references.md`](oracle-official-references.md):
   this file summarises; Oracle's documentation decides.
+
+## 17. PL/SQL language reference — 10g baseline to 19c/21c/26
+
+Source map (original synthesis, no copied manual text): the historical
+10g Release 1 *PL/SQL User's Guide and Reference* (B10807-01) supplied by
+the maintainer, checked against current official books: 19c PL/SQL
+Language Reference (`lnpls/`) and Packages and Types Reference (`arpls/`),
+21c `arpls/` release changes, and Release 26 `arpls/`. The 10g book is a
+language baseline, not proof of modern defaults: anything involving JSON,
+identity columns, SQL macros, native BOOLEAN in SQL, duality views,
+DBMS_CLOUD/AI packages or current licensing must be verified in the
+release-matched book.
+
+### Blocks, declarations, scope
+- Anonymous block / procedure / function / package / trigger / type body:
+  `DECLARE ... BEGIN ... EXCEPTION ... END;` Declarations are visible
+  only in their block and nested blocks; inner declarations shadow outer
+  ones — qualify with block labels (`<<outer>>`, `outer.var`) in reviews.
+- `%TYPE` anchors a variable to a column/variable type; `%ROWTYPE` to a
+  row shape. Expert use: survives column widening, but does not carry
+  constraints, defaults or NOT NULL guarantees into PL/SQL.
+- `CONSTANT`, `NOT NULL` initialised declarations and subtypes with range
+  checks (`SUBTYPE pct IS NUMBER(5,2) RANGE 0..100;`) move validation to
+  declaration time. Subtype constraint violations raise `VALUE_ERROR`.
+- Parameter modes: `IN` (default, read-only), `OUT`, `IN OUT`; `NOCOPY`
+  is a hint for large OUT/IN OUT structures — aliasing side effects make
+  it unsafe when the same variable is passed twice. Named notation
+  (`p_id => v_id`) is mandatory style for >3 parameters in expert code.
+- Overloading: same name, different parameter family/count. Cannot
+  overload on return type alone; `NUMBER` vs `PLS_INTEGER` overloads are
+  ambiguous-prone — avoid in public APIs.
+
+### Datatypes that bite experts
+- `VARCHAR2(n BYTE|CHAR)`: always declare `CHAR` semantics explicitly in
+  multilingual estates; PL/SQL max 32767 bytes vs SQL 4000 (32767 with
+  extended types 12c+, `MAX_STRING_SIZE=EXTENDED` — one-way change).
+- `NUMBER(p,s)` exact decimal; `BINARY_FLOAT/DOUBLE` IEEE, faster but
+  inexact, with `BINARY_DOUBLE_NAN/INFINITY` constants; `PLS_INTEGER`
+  machine arithmetic, overflow raises instead of widening — use for loop
+  counters, not money.
+- `DATE` includes time to the second; `TIMESTAMP [WITH [LOCAL] TIME
+  ZONE]`; `INTERVAL YEAR TO MONTH / DAY TO SECOND`. `SYSDATE` vs
+  `SYSTIMESTAMP` vs `CURRENT_TIMESTAMP` (session zone) — pick one clock
+  per system and document it.
+- `BOOLEAN` is PL/SQL-only until SQL BOOLEAN in 23ai; pre-23ai APIs cross
+  SQL boundary as `NUMBER(1)`/`VARCHAR2(1)` with explicit domain checks.
+- LOBs: `CLOB/BLOB/NCLOB/BFILE`; temporary LOBs must be freed
+  (`DBMS_LOB.FREETEMPORARY`) in long sessions; `DBMS_LOB` chunking beats
+  string concatenation for large payloads. `LONG/LONG RAW` are legacy:
+  no new design, migration path to LOB required.
+- Collections: associative arrays (`INDEX BY PLS_INTEGER/VARCHAR2`,
+  PL/SQL-only), nested tables and VARRAYs (SQL-visible types). Methods:
+  `COUNT/FIRST/LAST/NEXT/PRIOR/EXISTS/EXTEND/TRIM/DELETE`; dense vs sparse
+  matters before `FOR i IN 1..COUNT` — use `FIRST..LAST` with `EXISTS`
+  or `NEXT` traversal for sparse arrays.
+
+### Control flow and NULL logic
+- Three-valued logic: comparisons with NULL yield UNKNOWN; `IF cond THEN`
+  treats UNKNOWN as not-true. Expert pattern: `IF cond IS TRUE/FALSE`
+  only where supported, otherwise explicit `NVL`/domain guards.
+- `CASE` searched vs simple; missing ELSE raises `CASE_NOT_FOUND` in
+  statement form, returns NULL in expression form — know which you wrote.
+- Loops: basic `LOOP/EXIT WHEN`, `WHILE`, numeric `FOR` (bounds evaluated
+  once, loop index implicitly declared and read-only), cursor `FOR`.
+  `CONTINUE [WHEN]` is 11g+. Labels + `EXIT label WHEN` for nested loops;
+  `GOTO` only for generated code / error exits, never business flow.
+- Short-circuit: `AND/OR` in PL/SQL may not short-circuit like SQL
+  predicate ordering — never hide required side effects or division
+  guards inside boolean expressions.
+
+### SQL inside PL/SQL
+- `SELECT ... INTO` raises `NO_DATA_FOUND` / `TOO_MANY_ROWS`; use
+  aggregate `MAX()` trick or cursor fetch when absence is normal flow,
+  and document which semantics the API promises.
+- Implicit cursor attributes `SQL%ROWCOUNT/%FOUND/%NOTFOUND/%ISOPEN`
+  immediately after DML; capture `SQL%ROWCOUNT` before any other SQL.
+- Explicit cursors: `OPEN/FETCH/CLOSE`, `FOR UPDATE [OF col] [NOWAIT|
+  WAIT n|SKIP LOCKED]` (SKIP LOCKED 11g+), `WHERE CURRENT OF`. Ref
+  cursors (`SYS_REFCURSOR`, strong/weak) for dynamic result sets; caller
+  owns closing.
+- Bulk: `FORALL ... SAVE EXCEPTIONS` + `SQL%BULK_EXCEPTIONS`,
+  `BULK COLLECT ... LIMIT n` to bound PGA. Row-by-row loops over SQL are
+  a review blocker unless justified by per-row logic that cannot be set-based.
+- Dynamic SQL: `EXECUTE IMMEDIATE ... USING binds RETURNING INTO`;
+  `DBMS_SQL` when bind/column counts are unknown at compile time.
+  Identifiers cannot be binds: whitelist + `DBMS_ASSERT` (see security
+  checklist). Native dynamic SQL recompiles per distinct text — bind.
+
+### Exceptions
+- Predefined: `NO_DATA_FOUND (ORA-01403)`, `TOO_MANY_ROWS (-01422)`,
+  `DUP_VAL_ON_INDEX (-00001)`, `VALUE_ERROR (-06502)`,
+  `INVALID_NUMBER (-01722)`, `ZERO_DIVIDE (-01476)`,
+  `CURSOR_ALREADY_OPEN`, `INVALID_CURSOR`, `LOGIN_DENIED`,
+  `NOT_LOGGED_ON`, `PROGRAM_ERROR`, `STORAGE_ERROR`, `TIMEOUT_ON_RESOURCE`.
+- `PRAGMA EXCEPTION_INIT(name, -20xxx)` maps user errors;
+  `RAISE_APPLICATION_ERROR(-20000..-20999, msg [, keep_errors])` is the
+  API boundary tool. Never swallow `WHEN OTHERS` without re-raise or a
+  logged, typed translation; capture `SQLCODE/SQLERRM` plus
+  `DBMS_UTILITY.FORMAT_ERROR_BACKTRACE` (10g+) and
+  `FORMAT_CALL_STACK` before handling.
+- Exception propagation rolls back the failing statement, not the
+  transaction: decide explicitly `COMMIT/ROLLBACK/SAVEPOINT` at API
+  boundaries; autonomous transactions only for logging/audit patterns.
+
+### Packages, triggers, objects
+- Package spec = contract, body = implementation; package state persists
+  per session (initialisation section runs once) — dangerous with
+  connection pooling: reset state or use `SERIALLY_REUSABLE` deliberately.
+- `PRAGMA RESTRICT_REFERENCES` is legacy purity; modern: `DETERMINISTIC`,
+  `RESULT_CACHE`, `PARALLEL_ENABLE` declarations with honest semantics.
+- Triggers: row/statement, `BEFORE/AFTER/INSTEAD OF`, compound triggers
+  (11g+) solve mutating-table patterns; `:OLD/:NEW`, `REFERENCING`.
+  Business logic in triggers is hidden coupling — prefer package APIs,
+  triggers for audit/derived-column guards only.
+- Object types: constructors, `MAP/ORDER` methods, `SELF`, inheritance
+  `UNDER`, `FINAL/NOT FINAL`, `INSTANTIABLE`; type evolution
+  (`ALTER TYPE ... CASCADE`) has dependent-object invalidation costs —
+  version types like APIs in long-lived estates.
+- External procedures / Java stored procedures / MLE JavaScript (21c+):
+  verify edition, privileges (`CREATE LIBRARY`, Java permissions) and
+  whether the logic belongs in-database at all.
+
+### What changed after the 10g baseline (verify per release)
+- 11g: `CONTINUE`, compound triggers, `REGEXP_COUNT`, `LISTAGG`,
+  `DBMS_PARALLEL_EXECUTE`, result cache maturity, edition-based redefinition.
+- 12c: identity columns, `FETCH FIRST`, JSON SQL functions (12.1.0.2+),
+  `MATCH_RECOGNIZE`, extended string sizes, 128-byte identifiers (12.2),
+  `VALIDATE_CONVERSION` (12.2).
+- 18c/19c: `DBMS_SESSION.SLEEP` (18c), polymorphic table functions,
+  private temporary tables, automatic indexing contexts, Spatial included
+  in EE/SE2 from 19c (licensing — verify contract).
+- 21c: native JSON type, SQL macros, blockchain/immutable tables,
+  `DBMS_MLE`, `SDO_TOLERANCE`.
+- 23ai/26: SQL BOOLEAN, duality views, `RETURNING OLD/NEW`, vector
+  search, `DBMS_CLOUD_AI`/agent packages in Release 26 books — treat as
+  fast-moving: cite exact RU page, never extrapolate to 19c estates.

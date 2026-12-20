@@ -34,3 +34,27 @@ and licensing differ across versions.
 
 Rule: cite the release-specific page in code reviews; a 23ai page does not
 prove 11g/19c behaviour.
+
+## Maintainer-supplied PDF sources (link only, synthesis in repo)
+- Historical baseline: PL/SQL User's Guide and Reference 10g Release 1
+  (B10807-01): https://docs.oracle.com/cd/B13789_01/appdev.101/b10807.pdf
+  Language baseline only; do not use for modern defaults/licensing.
+- 19c PL/SQL Packages and Types Reference:
+  https://docs.oracle.com/en/database/oracle/oracle-database/19/arpls/index.html
+- 19c PL/SQL Language Reference:
+  https://docs.oracle.com/en/database/oracle/oracle-database/19/lnpls/index.html
+- 21c Packages release changes:
+  https://docs.oracle.com/en/database/oracle/oracle-database/21/arpls/release-changes.html
+- Release 26 PL/SQL Packages and Types Reference:
+  https://docs.oracle.com/en/database/oracle/oracle-database/26/arpls/
+- Oracle Spatial historical 10g PDF supplied by maintainer:
+  https://docs.oracle.com/cd/B12037_01/appdev.101/b10826.pdf
+- Spatial 19c PDF:
+  https://docs.oracle.com/cd/F19136_01/spatl/spatial-and-graph-developers-guide.pdf
+- Spatial 19c/21c release changes:
+  https://docs.oracle.com/en/database/oracle/oracle-database/19/spatl/changes-this-release-oracle-spatial-developers-guide.html
+  https://docs.oracle.com/en/database/oracle/oracle-database/21/spatl/changes-this-release-oracle-spatial-developers-guide.html
+
+Offline rule: links do not work offline. The repo reference files carry
+the original synthesis (signatures, caveats, version floors, examples);
+official PDFs/books are for live verification at the exact release.
