@@ -165,7 +165,7 @@ toolkit non copre la procedura invece di improvvisare.
 
 Opzionale. Leggi `docs/mcp-oracle.md` e `checklists/mcp-ddl-dml.md` prima
 della prima chiamata MCP. Il plugin non contiene credenziali; dalla
-v0.6.0 include un server MCP Python (`mcp/oracle_mcp_server.py`, test mock)
+v0.7.0 include un server MCP Python (`mcp/oracle_mcp_server.py`, test mock)
 come fallback. Preferito: l'utente registra localmente il server MCP
 ufficiale SQLcl Oracle
 (`sql -mcp`) e salva due connessioni fuori da Git — `oracle_ro`
@@ -179,6 +179,7 @@ obbligatorio, conferma con change_id + hash SQL, distruttivo con nome
 oggetto ripetuto). Connessioni, gate e audit identici — cambia il
 trasporto, non le regole (`docs/mcp-oracle.md`).
 
+- **Profili nominati (v0.7.0)**: più database via `ORACLE_PROFILES_FILE` fuori Git (host/porta/servizio/utente, solo `password_env`); passa `profile` a ogni tool, elenca con `oracle_profiles`, verifica `oracle_identity` per profilo; prod sola lettura salvo `allow_writes` esplicito; conferma ripete il profilo.
 - **Lettura di default**: parti da `oracle_ro`, verifica
   utente/container/versione con query, limita ogni query (colonne
   esplicite, limite righe), maschera dati personali, evidenze
