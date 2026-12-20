@@ -190,7 +190,7 @@ this toolkit does not cover the procedure instead of improvising.
 ## 13. Live database via MCP — SQLcl preferred, bundled Python fallback (read + gated DDL/DML)
 
 Optional. Read `docs/mcp-oracle.md` and `checklists/mcp-ddl-dml.md` before
-the first MCP call. The plugin bundles no credentials; since v0.6.0 it
+the first MCP call. The plugin bundles no credentials; since v0.7.0 it
 bundles a Python MCP server (`mcp/oracle_mcp_server.py`, mock-tested) as
 fallback. Preferred: the user registers Oracle's SQLcl MCP Server
 (`sql -mcp`) locally and saves two
@@ -205,6 +205,7 @@ repeats change_id + SQL hash, destructive repeats object name). Identical
 connections, gate and audit — transport changes, rules do not
 (`docs/mcp-oracle.md`).
 
+- **Named profiles (v0.7.0)**: multiple databases via `ORACLE_PROFILES_FILE` outside Git (host/port/service/user, `password_env` only); pass `profile` on every tool, list with `oracle_profiles`, verify `oracle_identity` per profile; prod is read-only unless `allow_writes` is explicit; confirmation repeats the profile.
 - **Read by default**: start on `oracle_ro`, verify user/container/version
   by query, bound every query (explicit columns, row limit), mask personal
   data, prefer dictionary/plan evidence over memory.
