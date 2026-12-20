@@ -5,10 +5,13 @@
 Plugin Claude Code per **sviluppatori Oracle PL/SQL e Spatial esperti /
 certificati**: revisione architettura, performance e sicurezza, sviluppo,
 documentazione e test:
-compatibilità versioni da **11g a 23ai**, regole di sicurezza e
-performance, pattern di test utPLSQL, template deploy/rollback e modulo
+compatibilità versioni da **11g a 26ai**, regole di sicurezza e
+performance, pattern di test utPLSQL, template deploy/rollback, modulo
 **Oracle Spatial** (SDO_GEOMETRY, disciplina SRID, indici spaziali,
-validazione).
+validazione) e reference di **amministrazione database (DBA)**
+(istanza/CDB-PDB, storage, utenti, scheduler, panoramica backup,
+monitoraggio, patching; baseline PDF Administrator's Guide 12.1
+fornito, note versioni 19c/21c/23ai/26ai).
 
 ## Installazione
 
@@ -39,7 +42,18 @@ claude plugin install oracle-plsql-toolkit@60stech
 - **Template** — spec/body package, package test utPLSQL, header doc,
   SQL dinamico sicuro (bind + `DBMS_ASSERT`), paginazione per versione,
   fallback sequence-trigger 11g, package spaziale, migrazione + rollback.
-- **Checklist** — sicurezza, performance, code review, rilascio, spaziale.
+- **Checklist** — sicurezza, performance, code review, rilascio, spaziale,
+  operazioni DBA (`checklists/dba-operations.md`).
+- **Reference DBA (v0.4.0)** — `docs/database-administration-reference.md`:
+  sintesi originale delle operazioni di amministrazione (gate di
+  sicurezza, mappa versioni 12.1→26ai, istanza/parametri, CDB/PDB,
+  storage/redo/undo/temp, utenti/privilegi/profili, statistiche,
+  Scheduler/Resource Manager, panoramica RMAN/Data Pump, query di
+  monitoraggio, distribuito/MV, patching/upgrade, checklist
+  giornaliere/settimanali/cambio/incidente, caveat licenze). Link
+  ufficiali Administrator's Guide per release in
+  `docs/oracle-official-references.md`; RMAN/Multitenant/Security/
+  Tuning/RAC/Data Guard restano nei loro libri ufficiali.
 - **Livello esperto** — `docs/expert-review.md` (protocollo di review
   principal blocker-first), `checklists/expert-certification.md`, riferimenti funzioni offline espansi (v0.3.0)
   `docs/plsql-function-reference.md` e

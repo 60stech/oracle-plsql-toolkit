@@ -4,10 +4,13 @@
 
 A Claude Code plugin for **expert / Oracle-certified PL/SQL and Spatial
 developers**: architecture, performance and security review, development,
-documentation and testing: version-aware from **11g to 23ai**, with security and performance
-rules, utPLSQL test patterns, deployment/rollback templates and an
+documentation and testing: version-aware from **11g to 26ai**, with security and performance
+rules, utPLSQL test patterns, deployment/rollback templates, an
 **Oracle Spatial** module (SDO_GEOMETRY, SRID discipline, spatial indexes,
-validation).
+validation) and a **database administration (DBA)** reference
+(instance/CDB-PDB, storage, users, scheduler, backup overview,
+monitoring, patching; baseline Administrator's Guide 12.1 PDF supplied
+by the maintainer, version notes 19c/21c/23ai/26ai).
 
 ## Install
 
@@ -38,7 +41,17 @@ claude plugin install oracle-plsql-toolkit@60stech
 - **Templates** — package spec/body, utPLSQL test package, doc header,
   safe dynamic SQL (binds + `DBMS_ASSERT`), pagination per version,
   11g sequence-trigger fallback, spatial package, migration + rollback.
-- **Checklists** — security, performance, code review, release, spatial.
+- **Checklists** — security, performance, code review, release, spatial,
+  DBA operations (`checklists/dba-operations.md`).
+- **DBA reference (v0.4.0)** — `docs/database-administration-reference.md`:
+  original synthesis of database administration operations (safety gate,
+  version map 12.1→26ai, instance/parameters, CDB/PDB, storage/redo/
+  undo/temp, users/privileges/profiles, statistics, Scheduler/Resource
+  Manager, RMAN/Data Pump overview, monitoring queries, distributed/MV,
+  patching/upgrade, daily/weekly/change/incident checklists, licensing
+  caveats). Official Administrator's Guide links per release in
+  `docs/oracle-official-references.md`; RMAN/Multitenant/Security/
+  Tuning/RAC/Data Guard keep their own official books.
 - **Expert layer** — `docs/expert-review.md` (blocker-first principal review
   protocol), `checklists/expert-certification.md`, expanded offline function references (v0.3.0)
   `docs/plsql-function-reference.md` and `docs/spatial-function-reference.md`
