@@ -2,7 +2,8 @@
 
 [English](README.md) · [Italiano](README.it.md)
 
-A Claude Code plugin (with a GitHub Copilot CLI option, v0.8.0) for **expert / Oracle-certified PL/SQL and Spatial
+A toolkit for **Claude Code and GitHub Copilot CLI** (choose your agent
+under [Install](#install)) for **expert / Oracle-certified PL/SQL and Spatial
 developers**: architecture, performance and security review, development,
 documentation and testing: version-aware from **11g to 26ai**, with security and performance
 rules, utPLSQL test patterns, deployment/rollback templates, an
@@ -21,6 +22,18 @@ see `docs/mcp-oracle.md`.
 
 ## Install
 
+Same toolkit, two agents — pick your tab (GitHub READMEs have no real
+tabs, so these are collapsible sections with anchor links):
+
+| [Claude Code ↓](#install-claude-code) | [GitHub Copilot CLI ↓](#install-copilot-cli) |
+| --- | --- |
+| Plugin from the marketplace, skills + agents | Clone the repo, project skills in `.github/skills/` |
+
+<a id="install-claude-code"></a>
+
+<details open>
+<summary><strong>Claude Code</strong> — install as a plugin</summary>
+
 ```bash
 claude plugin install oracle-plsql-toolkit --marketplace 60stech/oracle-plsql-toolkit
 ```
@@ -32,12 +45,55 @@ claude plugin marketplace add 60stech/oracle-plsql-toolkit
 claude plugin install oracle-plsql-toolkit@60stech
 ```
 
-GitHub Copilot CLI: project skills in `.github/skills/` (EN/IT) plus
-`.github/muse-instructions.md`; MCP templates
-`templates/copilot-mcp-config.example.json` (Python, read-only tools by
-default) and `templates/copilot-mcp-sqlcl.example.json` (SQLcl).
-Full steps: `docs/copilot-cli.md`. Windows:
-`scripts/Start-CopilotOracle.ps1`.
+You get the EN/IT skills (`oracle-plsql`, `oracle-plsql-it`) and the
+scout/developer/reviewer agents. Optional live-database MCP access:
+[docs/mcp-oracle.md](docs/mcp-oracle.md). Windows passwords from
+Credential Manager: `scripts/Start-ClaudeOracle.ps1`
+([docs/windows-password-env.md](docs/windows-password-env.md)).
+
+</details>
+
+<a id="install-copilot-cli"></a>
+
+<details>
+<summary><strong>GitHub Copilot CLI</strong> — clone and use the project skills</summary>
+
+No marketplace install: clone the repo and start Copilot inside it.
+The project skills in `.github/skills/` (EN/IT) and
+`.github/muse-instructions.md` are discovered automatically.
+
+```bash
+git clone https://github.com/60stech/oracle-plsql-toolkit
+cd oracle-plsql-toolkit
+copilot
+```
+
+Then, inside Copilot CLI:
+
+```text
+/skills reload
+/skills list          <- you should see oracle-plsql and oracle-plsql-it
+/oracle-plsql Oracle 19c. Review this PL/SQL package: security,
+performance, 19c compatibility and missing utPLSQL tests. Do not edit files.
+```
+
+For personal use in every project, copy `.github/skills/oracle-plsql/`
+(or `oracle-plsql-it/`) to `~/.copilot/skills/` and keep this checkout
+available for `docs/`, `checklists/`, `templates/` and `mcp/`.
+
+Optional live-database MCP access (read-only tools by default):
+`templates/copilot-mcp-config.example.json` (bundled Python server) or
+`templates/copilot-mcp-sqlcl.example.json` (Oracle SQLcl, preferred),
+merged into `~/.copilot/mcp-config.json`, project `.mcp.json` or shared
+`.github/mcp.json` (no credentials in shared files). Windows passwords
+from Credential Manager: `scripts/Start-CopilotOracle.ps1`.
+Full steps: [docs/copilot-cli.md](docs/copilot-cli.md).
+
+Note: the Claude Code plugin manifest and the Haiku/Sonnet/Opus agents
+do not load in Copilot CLI; reference docs, templates, checklists, the
+MCP servers and the DDL/DML gate are shared.
+
+</details>
 
 ## What's inside
 
@@ -75,10 +131,7 @@ Full steps: `docs/copilot-cli.md`. Windows:
   `docs/oracle-official-references.md` with official Oracle documentation
   links per release (11g-23ai). Assumes expert knowledge; not a tutorial
   and not an Oracle certification.
-- **MCP live database
-- **Copilot CLI (v0.8.0)** — `docs/copilot-cli.md`, `.github/skills/oracle-plsql{,-it}/SKILL.md`, `.github/muse-instructions.md`, MCP config templates, `scripts/Start-CopilotOracle.ps1`. Same reference/MCP/gate; Claude plugin manifest and agents do not load in Copilot CLI.
-- **Windows passwords (v0.7.1)** — `scripts/Start-ClaudeOracle.ps1` + `docs/windows-password-env.md`: Credential Manager without external modules; profiles JSON outside Git, session-only `password_env` variables, removed when Claude Code exits. Not yet tested on the maintainer PC.
- (v0.7.0)** — `docs/mcp-oracle.md` +
+- **MCP live database (v0.7.0)** — `docs/mcp-oracle.md` +
   `checklists/mcp-ddl-dml.md` + `templates/mcp-oracle.example.json` +
   `templates/mcp-oracle-python.example.json` (examples only, placeholders)
   + bundled Python server `mcp/oracle_mcp_server.py` with mock tests
@@ -88,6 +141,8 @@ Full steps: `docs/copilot-cli.md`. Windows:
   `oracle_rw` (least privilege). Reads are the default; requested DDL/DML
   runs only after dry-run, explicit confirmation of the exact SQL,
   prepared rollback, verification and audit logging.
+- **Copilot CLI (v0.8.0)** — `docs/copilot-cli.md`, `.github/skills/oracle-plsql{,-it}/SKILL.md`, `.github/muse-instructions.md`, MCP config templates, `scripts/Start-CopilotOracle.ps1`. Same reference/MCP/gate; Claude plugin manifest and agents do not load in Copilot CLI.
+- **Windows passwords (v0.7.1)** — `scripts/Start-ClaudeOracle.ps1` + `docs/windows-password-env.md`: Credential Manager without external modules; profiles JSON outside Git, session-only `password_env` variables, removed when Claude Code exits. Not yet tested on the maintainer PC.
 - **Static checker** — `scripts/check_plsql.py` (Python 3 stdlib, read-only):
   flags swallowed exceptions, concatenated dynamic SQL, hard-coded
   credentials, `SELECT *`, `DBMS_JOB`, autonomous transactions and more.
