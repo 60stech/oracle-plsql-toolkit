@@ -11,7 +11,7 @@ validation) and a **database administration (DBA)** reference
 (instance/CDB-PDB, storage, users, scheduler, backup overview,
 monitoring, patching; baseline Administrator's Guide 12.1 PDF supplied
 by the maintainer, version notes 19c/21c/23ai/26ai) and optional
-**live-database access via MCP** (v0.6.0): Oracle's SQLcl MCP Server
+**live-database access via MCP** (v0.7.0): Oracle's SQLcl MCP Server
 preferred, bundled Python MCP server (`mcp/oracle_mcp_server.py`,
 mock-tested) as fallback. Read by default on a SELECT-only connection,
 DDL/DML only on explicit request through dry-run, confirmation gate,
@@ -68,13 +68,13 @@ claude plugin install oracle-plsql-toolkit@60stech
   `docs/oracle-official-references.md` with official Oracle documentation
   links per release (11g-23ai). Assumes expert knowledge; not a tutorial
   and not an Oracle certification.
-- **MCP live database (v0.6.0)** — `docs/mcp-oracle.md` +
+- **MCP live database (v0.7.0)** — `docs/mcp-oracle.md` +
   `checklists/mcp-ddl-dml.md` + `templates/mcp-oracle.example.json` +
   `templates/mcp-oracle-python.example.json` (examples only, placeholders)
   + bundled Python server `mcp/oracle_mcp_server.py` with mock tests
   `mcp/test_oracle_mcp_server.py` and `mcp/requirements.txt`. Register
   Oracle SQLcl MCP (`sql -mcp`, preferred) or the Python fallback at
-  local/user scope with two connections, `oracle_ro` (SELECT only) and
+  local/user scope with multi-database profiles (`dev`/`test`/`prod`, host/port/service/user, passwords via env only; prod read-only by default), `oracle_ro` (SELECT only) and
   `oracle_rw` (least privilege). Reads are the default; requested DDL/DML
   runs only after dry-run, explicit confirmation of the exact SQL,
   prepared rollback, verification and audit logging.
