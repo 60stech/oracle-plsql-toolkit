@@ -1,2 +1,87 @@
-# oracle-plsql-toolkit
-Oracle PL/SQL EN IT Spatial
+# Oracle PL/SQL Toolkit — 60s Tech
+
+[English](README.md) · [Italiano](README.it.md)
+
+A Claude Code plugin for **expert / Oracle-certified PL/SQL and Spatial
+developers**: architecture, performance and security review, development,
+documentation and testing: version-aware from **11g to 23ai**, with security and performance
+rules, utPLSQL test patterns, deployment/rollback templates and an
+**Oracle Spatial** module (SDO_GEOMETRY, SRID discipline, spatial indexes,
+validation).
+
+## Install
+
+```bash
+claude plugin install oracle-plsql-toolkit --marketplace 60stech/oracle-plsql-toolkit
+```
+
+Fallback for older Claude Code versions:
+
+```bash
+claude plugin marketplace add 60stech/oracle-plsql-toolkit
+claude plugin install oracle-plsql-toolkit@60stech
+```
+
+## What's inside
+
+- **Skills** — `oracle-plsql` (EN) and `oracle-plsql-it` (IT): development
+  rules, documentation headers, utPLSQL testing, performance, security,
+  workflow and red flags. The skill always asks your target Oracle version
+  first and marks newer features with `-- REQUIRES: <version>+`.
+- **Agents** — `plsql-scout` (Haiku, read-only mapping), `plsql-developer`
+  (Sonnet, implementation), `plsql-reviewer` (Opus, security/performance/
+  compatibility review).
+- **Docs** — `docs/version-compatibility.md` (11g/12c/18c/19c/21c/23ai
+  feature matrix + deprecations), `docs/oracle-spatial.md`
+  (SDO_GEOMETRY, SRID, spatial indexes, validation, operators),
+  `docs/testing-utplsql.md`, `docs/documentation-standard.md`.
+- **Templates** — package spec/body, utPLSQL test package, doc header,
+  safe dynamic SQL (binds + `DBMS_ASSERT`), pagination per version,
+  11g sequence-trigger fallback, spatial package, migration + rollback.
+- **Checklists** — security, performance, code review, release, spatial.
+- **Expert layer** — `docs/expert-review.md` (blocker-first principal review
+  protocol), `checklists/expert-certification.md`, expanded offline function references (v0.3.0)
+  `docs/plsql-function-reference.md` and `docs/spatial-function-reference.md`
+  — our own synthesis: signatures, parameters, returns, exceptions,
+  original examples, caveats and version floors 11g-23ai for common
+  PL/SQL/SQL/DBMS_* and Spatial SDO_* work, plus
+  `docs/oracle-official-references.md` with official Oracle documentation
+  links per release (11g-23ai). Assumes expert knowledge; not a tutorial
+  and not an Oracle certification.
+- **Static checker** — `scripts/check_plsql.py` (Python 3 stdlib, read-only):
+  flags swallowed exceptions, concatenated dynamic SQL, hard-coded
+  credentials, `SELECT *`, `DBMS_JOB`, autonomous transactions and more.
+
+```bash
+python3 scripts/check_plsql.py path/to/package_body.sql
+```
+
+## Verify before you install (trust checklist)
+
+A skill/plugin is instructions your agent will follow, and this repo ships
+one executable script. Before installing anything — ours included:
+
+1. Read `skills/*/SKILL.md` and `agents/*.md`: what tools each agent gets.
+2. Read `scripts/check_plsql.py`: stdlib only, reads files you pass, no
+   network, no writes, no subprocesses, no secrets.
+3. Check for hooks/MCP servers: this plugin has none.
+4. Install first in a throwaway project with Git backup of `.claude`.
+5. Test read-only: ask the scout agent to map a package before letting
+   any agent edit code.
+
+## Caveats
+
+- The skill writes code for the version you declare; it cannot compile
+  against your database. Always compile and run utPLSQL on a real instance
+  (or a container: Oracle Database Free 23ai) before production.
+- Version matrix is a guide, not a substitute for official Oracle release
+  notes at your patch level.
+- Oracle Spatial licensing depends on edition/version: Locator vs full
+  Spatial — verify before using advanced features commercially.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Third-party attributions (utPLSQL Apache-2.0,
+Oracle GitHub UPL-1.0 samples, EPSG/IOGP subset) in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); Oracle/OGC/ISO docs are
+linked, not copied. Made by [60s Tech](https://60stech.it).
